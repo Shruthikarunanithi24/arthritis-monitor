@@ -1,0 +1,3737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SMART ARTHRITIS MONITORING SLEEVE AND REHABILITATION SYSTEM</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: linear-gradient(135deg, #e8f0fe 0%, #f0f7ff 50%, #eaf4f4 100%);
+    color: #0a1f44;
+    font-family: 'Poppins', sans-serif;
+    min-height: 100vh;
+    padding: 16px;
+    font-size: 15px;
+  }
+
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  /* ── Header ── */
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 20px;
+    border: none;
+    background: linear-gradient(135deg, #0a1f44 0%, #0d3080 60%, #1155cc 100%);
+    box-shadow: 0 4px 18px rgba(10,31,68,0.22);
+    border-radius: 4px;
+  }
+  .header-title {
+    font-size: 17px;
+    font-weight: bold;
+    color: #ffffff;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    text-shadow: 0 1px 6px rgba(0,0,0,0.3);
+  }
+  .status-row { display: flex; gap: 10px; align-items: center; }
+
+
+  /* ── Toolbar ── */
+  .toolbar { display: flex; gap: 10px; flex-wrap: wrap; }
+  button {
+    background: linear-gradient(135deg, #f0f4fb, #e4ecff);
+    border: 1.5px solid #6688cc;
+    color: #0a2a6e;
+    padding: 9px 20px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    transition: background 0.18s, border-color 0.18s, box-shadow 0.18s, transform 0.1s;
+    box-shadow: 0 2px 6px rgba(10,31,68,0.10);
+  }
+  button:hover  { background: linear-gradient(135deg, #dde5f5, #c8d8f5); border-color: #2255bb; box-shadow: 0 3px 10px rgba(10,31,68,0.18); transform: translateY(-1px); }
+  button:active { background: #ccd5ee; transform: translateY(0); }
+  button.primary { border-color: #0a3d91; color: #0a3d91; background: linear-gradient(135deg, #e8eef8, #d8e6ff); }
+  button.primary:hover { background: linear-gradient(135deg, #d0dcf4, #c0d0f0); }
+
+  /* ── Section label ── */
+  .section-label {
+    font-size: 12px;
+    color: #1a44cc;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    font-weight: bold;
+    border-left: 4px solid #2979ff;
+    padding-left: 10px;
+    background: linear-gradient(90deg, rgba(41,121,255,0.07), transparent);
+    padding-top: 3px;
+    padding-bottom: 3px;
+  }
+
+  /* ── Step progress ── */
+  .step-bar { display: flex; gap: 6px; margin-top: 7px; }
+  .step-pip {
+    flex: 1; height: 7px; background: #d0dcf4;
+    transition: background 0.4s; border-radius: 4px;
+  }
+  .step-pip.done    { background: linear-gradient(90deg, #1a44cc, #2979ff); }
+  .step-pip.current { background: linear-gradient(90deg, #2979ff, #00aaff); box-shadow: 0 0 8px #2979ff99; }
+
+  /* ── OLED Panel ── */
+  .oled {
+    background: #000d1a;
+    border: 2.5px solid #1a3a6a;
+    padding: 26px 20px 22px;
+    text-align: center;
+    min-height: 165px;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 8px;
+    position: relative;
+    margin-top: 8px;
+  }
+  .oled::before {
+    content: 'OLED DISPLAY';
+    position: absolute; top: 6px; left: 10px;
+    font-size: 10px; color: #334466; letter-spacing: 2px;
+  }
+  .oled-step {
+    font-size: 13px; color: #445577; letter-spacing: 3px; text-transform: uppercase;
+  }
+  .oled-phase {
+    font-size: 30px; font-weight: bold; color: #00ff99;
+    letter-spacing: 3px; text-transform: uppercase;
+    text-shadow: 0 0 10px #00ff9966;
+    line-height: 1.2;
+  }
+  .oled-instruction {
+    font-size: 17px; color: #99bbdd; letter-spacing: 1px;
+    max-width: 420px; line-height: 1.5;
+  }
+  .oled-result {
+    font-size: 19px; font-weight: bold;
+    padding: 6px 18px; margin-top: 6px;
+    border: 1.5px solid currentColor;
+    letter-spacing: 2px; text-transform: uppercase;
+  }
+  .oled-result.good { color: #00ff99; border-color: #00ff99; }
+  .oled-result.warn { color: #ffcc00; border-color: #ffcc00; }
+  .oled-result.bad  { color: #ff5544; border-color: #ff5544; }
+  .oled-result.info { color: #55aaff; border-color: #55aaff; }
+
+  /* ── Live Value Cards ── */
+  .live-values {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 10px;
+    margin-top: 8px;
+  }
+  .val-card {
+    background: linear-gradient(135deg, #f5f8ff, #eaf0ff);
+    border: 1.5px solid #b8ccee;
+    padding: 14px 18px;
+    transition: border-color 0.3s, background 0.3s, box-shadow 0.3s;
+    box-shadow: 0 2px 8px rgba(10,31,68,0.07);
+    border-radius: 2px;
+  }
+  .val-card.active { border-color: #2979ff; background: linear-gradient(135deg, #e0ecff, #d0e0ff); box-shadow: 0 3px 14px rgba(41,121,255,0.18); }
+  .val-label {
+    font-size: 12px; color: #5a6a88;
+    letter-spacing: 2px; text-transform: uppercase;
+    margin-bottom: 6px; font-weight: bold;
+  }
+  .val-value { font-size: 36px; font-weight: bold; color: #0a1f44; line-height: 1; }
+  .val-unit  { font-size: 13px; color: #7a8aaa; margin-top: 4px; }
+
+  /* ── Time filter tabs ── */
+  .graph-section-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 10px; margin-top: 4px;
+  }
+  .time-filter-tabs { display: flex; gap: 0; }
+  .tft-btn {
+    background: #f0f4fb;
+    border: 1.5px solid #b0bcd4;
+    color: #5a6a88;
+    padding: 6px 14px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 12px; font-weight: bold;
+    cursor: pointer; letter-spacing: 1px;
+    text-transform: uppercase;
+    transition: background 0.15s, color 0.15s;
+    margin-left: -1px;
+  }
+  .tft-btn:first-child { margin-left: 0; }
+  .tft-btn.active { background: linear-gradient(135deg, #0a1f44, #1a44cc); color: #ffffff; border-color: #0a1f44; z-index: 1; box-shadow: 0 2px 8px rgba(10,31,68,0.22); }
+  .tft-btn:hover:not(.active) { background: #dde5f5; color: #0a1f44; }
+
+  /* ── 2-chart graph grid ── */
+  .graphs-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  @media (max-width: 640px) { .graphs-grid { grid-template-columns: 1fr; } }
+
+  .graph-panel {
+    background: linear-gradient(135deg, #f0f5ff, #e8f0ff);
+    border: 1.5px solid #a0b8de;
+    padding: 14px 14px 12px;
+    transition: border-color 0.3s, opacity 0.3s, box-shadow 0.3s;
+    box-shadow: 0 2px 8px rgba(10,31,68,0.07);
+    border-radius: 2px;
+  }
+  .graph-panel.active   { border-color: #2979ff; background: linear-gradient(135deg, #deeaff, #ccd8ff); box-shadow: 0 4px 16px rgba(41,121,255,0.16); }
+  .graph-panel.inactive { opacity: 0.48; }
+
+  .graph-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 6px;
+  }
+  .graph-title {
+    font-size: 13px; font-weight: bold; color: #0a1f44;
+    letter-spacing: 1px; text-transform: uppercase;
+  }
+  .graph-panel.active .graph-title { color: #0a3d91; }
+
+  .graph-badge {
+    font-size: 11px; padding: 2px 10px;
+    border: 1.5px solid currentColor;
+    letter-spacing: 1px; text-transform: uppercase; font-weight: bold;
+  }
+  .badge-s1 { color: #0a3d91; }
+  .badge-s2 { color: #8a4400; }
+  .badge-s3 { color: #006633; }
+  .badge-s4 { color: #660099; }
+
+  .graph-live-val {
+    font-size: 18px; font-weight: bold; color: #0a1f44;
+    margin-bottom: 8px;
+  }
+  .graph-panel.inactive .graph-live-val { color: #aabbcc; }
+
+  .chart-wrap {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 12 / 9;
+  }
+  canvas { display: block; }
+
+  /* ── ML Prediction Panel ── */
+  .ml-panel {
+    border: 1.5px solid #a8c0e8;
+    background: linear-gradient(160deg, #f5f9ff, #eef4ff);
+    margin-top: 4px;
+    overflow: hidden;
+    box-shadow: 0 4px 18px rgba(10,31,68,0.10);
+  }
+  .ml-panel-header {
+    background: linear-gradient(135deg, #0a1f44 0%, #0d3080 60%, #1155cc 100%);
+    padding: 14px 20px;
+    display: flex; align-items: center; justify-content: space-between;
+    box-shadow: 0 3px 10px rgba(10,31,68,0.18);
+  }
+  .ml-panel-header-left {}
+  .ml-panel-title {
+    font-size: 16px; font-weight: bold; color: #ffffff;
+    font-family: 'Poppins', sans-serif;
+    letter-spacing: 1px;
+  }
+  .ml-panel-sub {
+    font-size: 12px; color: #8899cc;
+    font-family: 'Poppins', sans-serif;
+    margin-top: 3px;
+  }
+  .ml-badge {
+    background: #1a3a6a; color: #55aaff;
+    border: 1px solid #3355aa;
+    padding: 4px 12px;
+    font-size: 11px; font-weight: bold;
+    font-family: 'Poppins', sans-serif;
+    letter-spacing: 1px; text-transform: uppercase;
+  }
+  .ml-body { padding: 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 640px) { .ml-body { grid-template-columns: 1fr; } }
+
+  .ml-prediction-box {
+    background: linear-gradient(135deg, #ffffff, #f0f5ff);
+    border: 1.5px solid #b8cce8;
+    padding: 20px;
+    text-align: center;
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    box-shadow: 0 2px 8px rgba(10,31,68,0.07);
+  }
+  .ml-pred-label {
+    font-size: 12px; color: #5a6a88; text-transform: uppercase;
+    letter-spacing: 2px; font-weight: bold;
+    font-family: 'Poppins', sans-serif;
+  }
+  .ml-pred-value {
+    font-size: 36px; font-weight: bold;
+    font-family: 'Poppins', sans-serif;
+    line-height: 1;
+  }
+  .ml-pred-value.sev-normal   { color: #009944; }
+  .ml-pred-value.sev-mild     { color: #0055dd; }
+  .ml-pred-value.sev-moderate { color: #dd7700; }
+  .ml-pred-value.sev-severe   { color: #cc0000; }
+
+  .ml-confidence-bar-wrap {
+    width: 100%; background: #eef2fa; height: 10px; border-radius: 5px; overflow: hidden;
+  }
+  .ml-confidence-bar {
+    height: 100%; border-radius: 5px;
+    background: #0a3d91;
+    transition: width 0.5s ease;
+    width: 0%;
+  }
+  .ml-confidence-label {
+    font-size: 12px; color: #5a6a88;
+    font-family: 'Poppins', sans-serif;
+  }
+
+  .ml-details {
+    background: linear-gradient(135deg, #ffffff, #f0f5ff);
+    border: 1.5px solid #b8cce8;
+    padding: 16px 20px;
+    display: flex; flex-direction: column; gap: 12px;
+    box-shadow: 0 2px 8px rgba(10,31,68,0.07);
+  }
+  .ml-detail-row {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    border-bottom: 1px solid #eef2fa; padding-bottom: 10px;
+  }
+  .ml-detail-row:last-child { border-bottom: none; padding-bottom: 0; }
+  .ml-detail-key {
+    font-size: 12px; color: #5a6a88; text-transform: uppercase;
+    letter-spacing: 1px; font-weight: bold;
+    font-family: 'Poppins', sans-serif;
+    flex-shrink: 0; margin-right: 12px;
+  }
+  .ml-detail-val {
+    font-size: 13px; color: #0a1f44; font-weight: bold; text-align: right;
+    font-family: 'Poppins', sans-serif;
+  }
+
+
+  /* ── Patient Profile ── */
+  .profile-section {
+    border: 1.5px solid #a8c0e8;
+    background: linear-gradient(160deg, #f5f9ff, #eef4ff);
+    padding: 0;
+    margin-top: 4px;
+    box-shadow: 0 4px 18px rgba(10,31,68,0.10);
+  }
+  .profile-header {
+    background: linear-gradient(135deg, #0a1f44 0%, #0d3080 60%, #1155cc 100%);
+    color: #ffffff;
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 3px 12px rgba(10,31,68,0.18);
+  }
+  .profile-header-left { display: flex; align-items: center; gap: 16px; }
+  .profile-avatar {
+    width: 56px; height: 56px; border-radius: 50%;
+    background: linear-gradient(135deg, #2979ff, #0a3d91);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; font-weight: bold; color: #ffffff;
+    font-family: 'Poppins', sans-serif;
+    flex-shrink: 0;
+    box-shadow: 0 2px 10px rgba(41,121,255,0.4);
+    border: 2px solid rgba(255,255,255,0.25);
+  }
+  .profile-name-block {}
+  .profile-name-block .pname {
+    font-size: 18px; font-weight: bold; color: #ffffff;
+    font-family: 'Poppins', sans-serif;
+    letter-spacing: 1px;
+  }
+  .profile-name-block .pmember {
+    font-size: 12px; color: #8899cc;
+    font-family: 'Poppins', sans-serif;
+    margin-top: 3px; letter-spacing: 1px;
+  }
+  .profile-edit-btn {
+    background: transparent;
+    border: 1.5px solid #8899cc;
+    color: #aabbee;
+    padding: 7px 18px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .profile-edit-btn:hover { background: #1a3060; border-color: #aabbee; color: #ffffff; }
+
+  .profile-body { padding: 20px; }
+
+  .profile-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  .stat-card {
+    background: linear-gradient(135deg, #ffffff, #f0f5ff);
+    border: 1.5px solid #b8cce8;
+    padding: 14px 16px;
+    text-align: center;
+    box-shadow: 0 2px 8px rgba(10,31,68,0.07);
+    transition: box-shadow 0.2s, border-color 0.2s;
+  }
+  .stat-card:hover { box-shadow: 0 4px 14px rgba(41,121,255,0.13); border-color: #7aaae0; }
+  .stat-card .stat-val {
+    font-size: 28px; font-weight: bold; color: #0a1f44;
+    font-family: 'Poppins', sans-serif;
+    line-height: 1;
+  }
+  .stat-card .stat-label {
+    font-size: 11px; color: #5a6a88; margin-top: 5px;
+    text-transform: uppercase; letter-spacing: 2px;
+    font-family: 'Poppins', sans-serif;
+    font-weight: bold;
+  }
+  .stat-card.severity .stat-val { font-size: 18px; color: #dd7700; }
+
+  .profile-fields {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  @media (max-width: 600px) { .profile-fields { grid-template-columns: 1fr; } .profile-stats { grid-template-columns: 1fr; } }
+
+  .profile-field {
+    background: linear-gradient(135deg, #ffffff, #f5f9ff);
+    border: 1.5px solid #b8cce8;
+    padding: 12px 16px;
+    display: flex; flex-direction: column; gap: 4px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    box-shadow: 0 1px 5px rgba(10,31,68,0.06);
+  }
+  .profile-field:focus-within { border-color: #2979ff; box-shadow: 0 0 0 2px rgba(41,121,255,0.12); }
+  .field-label {
+    font-size: 11px; color: #5a6a88;
+    text-transform: uppercase; letter-spacing: 2px; font-weight: bold;
+    font-family: 'Poppins', sans-serif;
+  }
+  .field-value {
+    font-size: 15px; color: #0a1f44; font-weight: bold;
+    font-family: 'Poppins', sans-serif;
+  }
+  .field-value.not-set { color: #aabbcc; font-style: italic; font-weight: normal; }
+  .field-input {
+    font-size: 15px; color: #0a1f44; font-weight: bold;
+    font-family: 'Poppins', sans-serif;
+    border: none; outline: none; background: transparent;
+    width: 100%; display: none;
+  }
+  .field-input::placeholder { color: #aabbcc; font-style: italic; font-weight: normal; }
+
+  /* edit mode */
+  .profile-section.editing .field-value { display: none; }
+  .profile-section.editing .field-input { display: block; }
+  .profile-section.editing .profile-edit-btn { background: #3355cc; border-color: #3355cc; color: #fff; }
+  .profile-section.editing .profile-edit-btn:hover { background: #2244bb; }
+
+  /* ── [NEW] Swelling Self-Assessment ── */
+  .swelling-panel {
+    border: 1.5px solid #a8c0e8;
+    background: linear-gradient(160deg, #f5f9ff, #eef4ff);
+    overflow: hidden;
+    box-shadow: 0 4px 18px rgba(10,31,68,0.10);
+  }
+  .swelling-panel-header {
+    background: linear-gradient(135deg, #0a1f44 0%, #0d3080 60%, #1155cc 100%);
+    padding: 14px 20px;
+    display: flex; align-items: center; justify-content: space-between;
+    box-shadow: 0 3px 10px rgba(10,31,68,0.18);
+  }
+  .swelling-panel-title {
+    font-size: 16px; font-weight: bold; color: #ffffff;
+    letter-spacing: 1px;
+  }
+  .swelling-panel-sub {
+    font-size: 12px; color: #8899cc; margin-top: 3px;
+  }
+  .swelling-badge {
+    background: #1a3a6a; color: #55aaff;
+    border: 1px solid #3355aa;
+    padding: 4px 12px;
+    font-size: 11px; font-weight: bold;
+    letter-spacing: 1px; text-transform: uppercase;
+  }
+  .swelling-body { padding: 16px 20px; }
+  .swelling-warning {
+    background: #fff8e1;
+    border: 1.5px solid #f0c040;
+    color: #8a6000;
+    padding: 9px 16px;
+    font-size: 13px; font-weight: bold;
+    letter-spacing: 0.5px;
+    margin-bottom: 14px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .swelling-options {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 10px;
+  }
+  .swelling-option {
+    background: #ffffff;
+    border: 2px solid #c8d4ec;
+    padding: 14px 16px;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+    user-select: none;
+  }
+  .swelling-option:hover { border-color: #3355aa; background: #eef3ff; }
+  .swelling-option.selected { border-color: #0a3d91; background: #e0eaff; box-shadow: 0 0 0 2px #0a3d9122; }
+  .swelling-option.sel-none.selected     { border-color: #009944; background: #e6f9ee; box-shadow: 0 0 0 2px #00994422; }
+  .swelling-option.sel-mild.selected     { border-color: #0055dd; background: #e8f0ff; box-shadow: 0 0 0 2px #0055dd22; }
+  .swelling-option.sel-moderate.selected { border-color: #dd7700; background: #fff3e0; box-shadow: 0 0 0 2px #dd770022; }
+  .swelling-option.sel-severe.selected   { border-color: #cc0000; background: #ffe8e8; box-shadow: 0 0 0 2px #cc000022; }
+  .swelling-opt-title {
+    font-size: 14px; font-weight: bold; color: #0a1f44;
+    letter-spacing: 1px; text-transform: uppercase;
+    margin-bottom: 6px; display: flex; align-items: center; gap: 7px;
+  }
+  .swelling-opt-dot {
+    width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0;
+  }
+  .dot-none     { background: #009944; }
+  .dot-mild     { background: #0055dd; }
+  .dot-moderate { background: #dd7700; }
+  .dot-severe   { background: #cc0000; }
+  .swelling-opt-desc {
+    font-size: 12px; color: #5a6a88; line-height: 1.6;
+  }
+
+  /* ── Swelling Countdown Overlay ── */
+  .swelling-countdown-overlay {
+    display: none;
+    position: absolute; inset: 0;
+    background: rgba(10, 20, 50, 0.82);
+    z-index: 10;
+    flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 12px;
+    border-radius: 2px;
+  }
+  .swelling-countdown-overlay.active { display: flex; }
+  .swelling-cd-title {
+    font-size: 13px; color: #00ccff; letter-spacing: 3px;
+    text-transform: uppercase; font-weight: bold; text-align: center;
+  }
+  .swelling-cd-number {
+    font-size: 52px; font-weight: bold; color: #00ff99;
+    text-shadow: 0 0 18px #00ff9988; line-height: 1;
+    font-family: 'Poppins', sans-serif;
+  }
+  .swelling-cd-sub {
+    font-size: 12px; color: #99bbdd; letter-spacing: 1px; text-align: center;
+    max-width: 260px; line-height: 1.6;
+  }
+  .swelling-cd-bar-wrap {
+    width: 200px; height: 8px; background: #1a2a3a;
+    border-radius: 4px; overflow: hidden;
+  }
+  .swelling-cd-bar {
+    height: 100%; background: linear-gradient(90deg, #00ccff, #00ff99);
+    border-radius: 4px; transition: width 1s linear;
+    width: 100%;
+  }
+  .swelling-options-wrap {
+    position: relative;
+  }
+
+  /* ── [NEW] Exercise Recommendation Panel ── */
+  .rehab-panel {
+    border: 1.5px solid #a8c0e8;
+    background: linear-gradient(160deg, #f5f9ff, #eef4ff);
+    overflow: hidden;
+    box-shadow: 0 4px 18px rgba(10,31,68,0.10);
+  }
+  .rehab-panel-header {
+    background: linear-gradient(135deg, #0a1f44 0%, #0d3080 60%, #1155cc 100%);
+    padding: 14px 20px;
+    display: flex; align-items: center; justify-content: space-between;
+    box-shadow: 0 3px 10px rgba(10,31,68,0.18);
+  }
+  .rehab-panel-title {
+    font-size: 16px; font-weight: bold; color: #ffffff; letter-spacing: 1px;
+  }
+  .rehab-panel-sub { font-size: 12px; color: #8899cc; margin-top: 3px; }
+  .rehab-badge {
+    background: #1a3a6a; color: #55aaff;
+    border: 1px solid #3355aa;
+    padding: 4px 12px;
+    font-size: 11px; font-weight: bold;
+    letter-spacing: 1px; text-transform: uppercase;
+  }
+  .rehab-body { padding: 16px 20px; }
+  .rehab-severity-tag {
+    font-size: 12px; font-weight: bold; letter-spacing: 2px; text-transform: uppercase;
+    padding: 4px 14px; border: 1.5px solid currentColor;
+    display: inline-block; margin-bottom: 14px;
+  }
+  .rehab-severity-tag.sev-normal   { color: #009944; border-color: #009944; }
+  .rehab-severity-tag.sev-mild     { color: #0055dd; border-color: #0055dd; }
+  .rehab-severity-tag.sev-moderate { color: #dd7700; border-color: #dd7700; }
+  .rehab-severity-tag.sev-severe   { color: #cc0000; border-color: #cc0000; }
+  .rehab-warning {
+    background: #fff0f0; border: 1.5px solid #cc0000;
+    color: #8a0000; padding: 10px 16px;
+    font-size: 13px; font-weight: bold; letter-spacing: 0.5px;
+    margin-bottom: 14px; display: none;
+  }
+  .rehab-exercises {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 10px;
+  }
+  .rehab-exercise-card {
+    background: linear-gradient(135deg, #ffffff, #f5f9ff);
+    border: 2px solid #b8cce8;
+    padding: 14px 16px;
+    display: flex; flex-direction: column; gap: 8px;
+    transition: border-color 0.35s, box-shadow 0.35s, background 0.35s, opacity 0.35s;
+    opacity: 0.72;
+    box-shadow: 0 1px 5px rgba(10,31,68,0.06);
+  }
+  .rehab-exercise-card.recommended {
+    border-color: #2979ff;
+    background: linear-gradient(135deg, #e8f2ff, #dde8ff);
+    box-shadow: 0 0 0 3px rgba(41,121,255,0.15), 0 4px 14px rgba(41,121,255,0.13);
+    opacity: 1;
+  }
+  .rehab-exercise-card.recommended .rehab-ex-name { color: #0a3d91; }
+  .rehab-rec-badge {
+    display: none;
+    font-size: 10px; font-weight: bold; letter-spacing: 1.5px;
+    text-transform: uppercase; color: #0a3d91;
+    background: #d8e8ff; border: 1px solid #0a3d91;
+    padding: 2px 8px; width: fit-content; margin-bottom: 2px;
+  }
+  .rehab-exercise-card.recommended .rehab-rec-badge { display: block; }
+  .rehab-ex-name {
+    font-size: 14px; font-weight: bold; color: #0a1f44;
+    letter-spacing: 1px; text-transform: uppercase;
+    transition: color 0.3s;
+  }
+  .rehab-ex-reason {
+    font-size: 12px; color: #5a6a88; line-height: 1.5; flex: 1;
+  }
+  .rehab-ex-btn {
+    background: #e8eef8;
+    border: 1.5px solid #0a3d91;
+    color: #0a3d91;
+    padding: 7px 14px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 12px; font-weight: bold;
+    cursor: pointer; letter-spacing: 1px; text-transform: uppercase;
+    transition: background 0.15s;
+    width: 100%;
+  }
+  .rehab-ex-btn:hover { background: #d0dcf4; }
+
+  /* ── Exercise Modal ── */
+  #exerciseModal {
+    display: none; position: fixed; inset: 0; z-index: 9999;
+    background: rgba(0,0,0,0.82);
+    align-items: center; justify-content: center;
+  }
+  #exerciseModal.open { display: flex; }
+  .ex-modal-box {
+    background: #0a0f1e;
+    border: 2px solid #1a3a6a;
+    width: 96vw; max-width: 860px;
+    max-height: 95vh;
+    display: flex; flex-direction: column;
+    overflow: hidden;
+    position: relative;
+  }
+  .ex-modal-header {
+    background: #0a1f44;
+    padding: 12px 18px;
+    display: flex; align-items: center; justify-content: space-between;
+    flex-shrink: 0;
+  }
+  .ex-modal-title {
+    font-size: 15px; font-weight: bold; color: #ffffff;
+    letter-spacing: 2px; text-transform: uppercase;
+  }
+  .ex-modal-close {
+    background: transparent; border: 1.5px solid #8899cc;
+    color: #aabbee; padding: 5px 14px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 13px; font-weight: bold; cursor: pointer;
+    letter-spacing: 1px; text-transform: uppercase;
+  }
+  .ex-modal-close:hover { background: #cc0000; border-color: #cc0000; color: #fff; }
+  .ex-modal-body {
+    display: flex; flex-direction: column;
+    align-items: center; padding: 12px 16px 16px;
+    gap: 10px; overflow-y: auto; flex: 1;
+  }
+  .ex-mode-bar { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+  .ex-mode-btn {
+    background: #0d1a2e; border: 1.5px solid #2a4a7a;
+    color: #8899cc; padding: 8px 20px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 13px; font-weight: bold; cursor: pointer;
+    letter-spacing: 1px; text-transform: uppercase; transition: all 0.2s;
+  }
+  .ex-mode-btn:hover { border-color: #55aaff; color: #55aaff; }
+  .ex-mode-btn.active { background: #0a3d91; border-color: #55aaff; color: #ffffff; }
+  #exInstructionPanel {
+    background: #000d1a; border: 1.5px solid #1a3a6a;
+    width: 100%; padding: 14px 18px;
+    display: none; flex-direction: column; gap: 6px; align-items: center;
+  }
+  #exInstructionPanel.visible { display: flex; }
+  .instr-title { font-size: 13px; color: #00ccff; letter-spacing: 3px; text-transform: uppercase; }
+  .instr-lines { font-size: 13px; color: #cce4ff; text-align: center; line-height: 1.9; }
+  .instr-countdown-wrap { width: 70%; background: #1a2a3a; height: 8px; border-radius: 4px; overflow: hidden; margin-top: 4px; }
+  .instr-countdown-bar { height: 100%; background: #00ccff; border-radius: 4px; transition: width 0.1s linear; }
+  .ex-cam-wrap { position: relative; width: 100%; background: #000; aspect-ratio: 16/9; display: none; }
+  .ex-cam-wrap.visible { display: block; }
+  #exVideo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
+  #exCanvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .ex-hud {
+    position: absolute; top: 8px; left: 8px;
+    background: rgba(0,13,26,0.78); border: 1px solid #1a4a7a;
+    padding: 10px 14px; min-width: 170px;
+  }
+  .hud-row { font-size: 13px; color: #cceeff; letter-spacing: 1px; line-height: 2; font-family: 'Poppins', sans-serif; }
+  .hud-val { font-weight: bold; color: #00ff99; }
+  #exFeedback {
+    position: absolute; bottom: 28px; left: 0; right: 0;
+    text-align: center; font-size: 20px; font-weight: bold;
+    color: #00ff99; text-shadow: 0 0 10px #00ff9988;
+    letter-spacing: 2px; text-transform: uppercase;
+    font-family: 'Poppins', sans-serif; pointer-events: none;
+  }
+  #exProgressWrap {
+    position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%);
+    width: 55%; height: 8px; background: #1a2a3a; border: 1px solid #334;
+  }
+  #exProgressBar { height: 100%; background: #00ff99; transition: width 0.3s; width: 0%; }
+  .ex-stats-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; width: 100%; }
+  .ex-stat-box {
+    background: #000d1a; border: 1.5px solid #1a3a6a;
+    padding: 10px 20px; text-align: center; min-width: 110px;
+  }
+  .ex-stat-label { font-size: 10px; color: #667788; text-transform: uppercase; letter-spacing: 2px; }
+  .ex-stat-val { font-size: 26px; font-weight: bold; color: #00ff99; line-height: 1.2; font-family: 'Poppins', sans-serif; }
+  #exNoHand {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
+    color: #ff4444; font-size: 18px; font-weight: bold;
+    text-shadow: 0 0 8px #ff000088; display: none; pointer-events: none;
+  }
+  #exGripBar {
+    position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+    width: 20px; height: 160px; background: #1a2a3a; border: 1px solid #334; display: none;
+  }
+  #exGripFill { position: absolute; bottom: 0; width: 100%; background: #00ff99; transition: height 0.1s; }
+  #exGripLabel { position: absolute; top: -18px; left: 50%; transform: translateX(-50%); font-size: 9px; color: #8899aa; white-space: nowrap; }
+  .ex-complete-banner {
+    display: none; background: #003322; border: 2px solid #00ff99;
+    padding: 18px 24px; text-align: center; width: 100%;
+  }
+  .ex-complete-banner.visible { display: block; }
+  .ex-complete-banner h2 { color: #00ff99; font-size: 22px; letter-spacing: 3px; }
+  .ex-complete-banner p { color: #99ffcc; margin-top: 6px; font-size: 14px; }
+
+  /* ── Hand Selector ── */
+  #handSelectorWrap {
+    display: none; width: 100%;
+    background: #000d1a; border: 1.5px solid #1a3a6a;
+    padding: 12px 16px; flex-direction: column; gap: 8px; align-items: center;
+  }
+  #handSelectorWrap.visible { display: flex; }
+  .hand-sel-title {
+    font-size: 12px; color: #00ccff; letter-spacing: 3px;
+    text-transform: uppercase; font-weight: bold;
+  }
+  .hand-sel-btns { display: flex; gap: 10px; }
+  .hand-sel-btn {
+    background: #0d1a2e; border: 1.5px solid #2a4a7a;
+    color: #8899cc; padding: 9px 28px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 14px; font-weight: bold; cursor: pointer;
+    letter-spacing: 2px; text-transform: uppercase;
+    transition: all 0.2s; display: flex; align-items: center; gap: 8px;
+  }
+  .hand-sel-btn:hover { border-color: #55aaff; color: #55aaff; }
+  .hand-sel-btn.active { background: #0a3d91; border-color: #55aaff; color: #ffffff; }
+  .hand-sel-btn .hand-icon { font-size: 22px; }
+
+  /* ── Deviation Direction Banner ── */
+  #deviationInfoBanner {
+    display: none; width: 100%;
+    background: #000d1a; border: 1.5px solid #1a3a6a;
+    padding: 12px 18px; flex-direction: column; gap: 10px; align-items: center;
+  }
+  #deviationInfoBanner.visible { display: flex; }
+  .dev-banner-title {
+    font-size: 12px; color: #ffcc00; letter-spacing: 3px;
+    text-transform: uppercase; font-weight: bold;
+    display: flex; align-items: center; gap: 7px;
+  }
+  .dev-banner-title::before { content: '⚠'; font-size: 14px; }
+  .dev-info-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%;
+    max-width: 520px;
+  }
+  .dev-info-card {
+    background: #071428; border: 1.5px solid #1a3a6a;
+    padding: 12px 14px; display: flex; flex-direction: column; gap: 6px;
+    align-items: center; text-align: center;
+  }
+  .dev-info-card.radial { border-color: #0077ff; }
+  .dev-info-card.ulnar  { border-color: #ff8800; }
+  .dev-info-card-type {
+    font-size: 11px; font-weight: bold; letter-spacing: 2px;
+    text-transform: uppercase; padding: 2px 10px; border: 1px solid currentColor;
+  }
+  .dev-info-card.radial .dev-info-card-type { color: #55aaff; }
+  .dev-info-card.ulnar  .dev-info-card-type { color: #ffaa44; }
+  .dev-info-direction {
+    font-size: 22px; font-weight: bold; color: #ffffff; letter-spacing: 1px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .dev-info-arrow { font-size: 26px; }
+  .dev-info-desc {
+    font-size: 11px; color: #7a99bb; line-height: 1.5; letter-spacing: 0.5px;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- Header -->
+  <div class="header">
+    <span class="header-title">SMART ARTHRITIS MONITORING SLEEVE AND REHABILITATION SYSTEM</span>
+
+  </div>
+
+  <!-- Toolbar -->
+  <div class="toolbar">
+    <button onclick="clearAll()">&#9003; Clear</button>
+    <button onclick="refreshPage()">&#8635; Refresh Display</button>
+    <button onclick="newSubject()" style="background:linear-gradient(135deg,#e8fff2,#d0f5e8);border-color:#009944;color:#006622;">&#43; New Subject</button>
+    <button onclick="generatePatientReport()" style="background:linear-gradient(135deg,#f0e8ff,#e4d4ff);border-color:#7733cc;color:#4a0099;">&#128203; Patient Report</button>
+    <button class="primary" id="btnConnect" onclick="connectSerial()">&#128268; Start Monitoring</button>
+    <span id="serialStatus" style="font-size:12px;color:#5a6a88;align-self:center;letter-spacing:1px;"></span>
+  </div>
+
+  <!-- Step Progress -->
+  <div>
+    <div class="section-label">Test Progress</div>
+    <div class="step-bar">
+      <div class="step-pip" id="pip1"></div>
+      <div class="step-pip" id="pip2"></div>
+      <div class="step-pip" id="pip3"></div>
+      <div class="step-pip" id="pip4"></div>
+    </div>
+  </div>
+
+  <!-- OLED Simulation -->
+  <div>
+    <div class="section-label">OLED Display</div>
+    <div class="oled">
+      <div class="oled-step" id="oledStep">— WAITING FOR DATA —</div>
+      <div class="oled-phase" id="oledPhase">READY</div>
+      <div class="oled-instruction" id="oledInstruction">Press "Start Monitoring" to begin</div>
+      <div class="oled-result info" id="oledResult" style="display:none;"></div>
+    </div>
+  </div>
+
+  <!-- Live Values -->
+  <div>
+    <div class="section-label">Live Sensor Values</div>
+    <div class="live-values">
+      <div class="val-card" id="cardAngle">
+        <div class="val-label">Angle</div>
+        <div class="val-value" id="valAngle">—</div>
+        <div class="val-unit">degrees</div>
+      </div>
+      <div class="val-card" id="cardGrip">
+        <div class="val-label">Grip Force</div>
+        <div class="val-value" id="valGrip">—</div>
+        <div class="val-unit">%</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Real-Time Graphs -->
+  <div>
+    <div class="graph-section-header">
+      <div class="section-label">Real-Time Graphs</div>
+      <div class="time-filter-tabs">
+        <button class="tft-btn active" onclick="setTimeFilter('all',this)">All Time</button>
+        <button class="tft-btn" onclick="setTimeFilter('week',this)">Last Week</button>
+        <button class="tft-btn" onclick="setTimeFilter('day',this)">Last 24 Hours</button>
+      </div>
+    </div>
+
+    <div class="graphs-grid">
+
+      <!-- GRAPH 1: ANGLE -->
+      <div class="graph-panel inactive" id="panelAngle">
+        <div class="graph-header">
+          <span class="graph-title">Angle — ROM Test</span>
+          <span class="graph-badge badge-s1">STEP 1</span>
+        </div>
+        <div class="graph-live-val">Current: <span id="gValAngle">—</span>&deg;</div>
+        <div class="chart-wrap"><canvas id="chartAngle"></canvas></div>
+      </div>
+
+      <!-- GRAPH 2: GRIP -->
+      <div class="graph-panel inactive" id="panelGrip">
+        <div class="graph-header">
+          <span class="graph-title">Grip Strength — Grip Test</span>
+          <span class="graph-badge badge-s2">STEP 2</span>
+        </div>
+        <div class="graph-live-val">Current: <span id="gValGrip">—</span> N</div>
+        <div class="chart-wrap"><canvas id="chartGrip"></canvas></div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- [NEW] Swelling Self-Assessment -->
+  <div>
+    <div class="section-label">Swelling Self-Assessment</div>
+    <div class="swelling-panel">
+      <div class="swelling-panel-header">
+        <div>
+          <div class="swelling-panel-title">Swelling Self-Assessment</div>
+          <div class="swelling-panel-sub">Manually log current swelling to improve ML prediction accuracy</div>
+        </div>
+        <div class="swelling-badge">&#9998; Manual Input</div>
+      </div>
+      <div class="swelling-body">
+        <div class="swelling-warning" id="swellingWarning">
+          &#9888;&nbsp; Select a swelling level for accurate ML prediction
+        </div>
+        <div class="swelling-options-wrap">
+          <!-- Countdown overlay — shown after grip result, hides after 30-40 s -->
+          <div class="swelling-countdown-overlay" id="swellingCountdownOverlay">
+            <div class="swelling-cd-title">&#9203; Please Rest Your Hand</div>
+            <div class="swelling-cd-number" id="swellingCdNumber">35</div>
+            <div class="swelling-cd-sub">Swelling assessment will unlock in <strong id="swellingCdSec">35</strong> seconds.<br>Take a moment to relax your hand.</div>
+            <div class="swelling-cd-bar-wrap">
+              <div class="swelling-cd-bar" id="swellingCdBar"></div>
+            </div>
+          </div>
+          <div class="swelling-options">
+            <div class="swelling-option sel-none" onclick="selectSwelling(0, this)">
+              <div class="swelling-opt-title">
+                <span class="swelling-opt-dot dot-none"></span>No Swelling
+              </div>
+              <div class="swelling-opt-desc">
+                No visible enlargement of the joint.<br>No pain on touch.
+              </div>
+            </div>
+            <div class="swelling-option sel-mild" onclick="selectSwelling(1, this)">
+              <div class="swelling-opt-title">
+                <span class="swelling-opt-dot dot-mild"></span>Mild Swelling
+              </div>
+              <div class="swelling-opt-desc">
+                Slight puffiness around the wrist.<br>Mild discomfort when pressed.
+              </div>
+            </div>
+            <div class="swelling-option sel-moderate" onclick="selectSwelling(2, this)">
+              <div class="swelling-opt-title">
+                <span class="swelling-opt-dot dot-moderate"></span>Moderate Swelling
+              </div>
+              <div class="swelling-opt-desc">
+                Visible swelling of the joint.<br>Pain while moving the wrist.<br>Slight warmth to the touch.
+              </div>
+            </div>
+            <div class="swelling-option sel-severe" onclick="selectSwelling(3, this)">
+              <div class="swelling-opt-title">
+                <span class="swelling-opt-dot dot-severe"></span>Severe Swelling
+              </div>
+              <div class="swelling-opt-desc">
+                Clearly enlarged joint.<br>Pain even at rest.<br>Feels hotter than surrounding skin.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ML Prediction Panel -->
+  <div>
+    <div class="section-label">ML Prediction</div>
+    <div class="ml-panel">
+      <div class="ml-panel-header">
+        <div class="ml-panel-header-left">
+          <div class="ml-panel-title">ML Prediction — Real-Time Severity</div>
+          <div class="ml-panel-sub">Machine Learning powered arthritis severity prediction</div>
+        </div>
+        <div class="ml-badge">&#9679; Live</div>
+      </div>
+      <div class="ml-body">
+
+        <!-- Left: prediction result -->
+        <div class="ml-prediction-box">
+          <div class="ml-pred-label">Current Prediction</div>
+          <div class="ml-pred-value sev-severe" id="mlPredValue">—</div>
+          <div class="ml-confidence-bar-wrap">
+            <div class="ml-confidence-bar" id="mlConfBar"></div>
+          </div>
+          <div class="ml-confidence-label">Confidence: <span id="mlConfLabel">—</span></div>
+        </div>
+
+        <!-- Right: detail rows -->
+        <div class="ml-details">
+          <div class="ml-detail-row">
+            <span class="ml-detail-key">Severity Level</span>
+            <span class="ml-detail-val" id="mlSevLevel">—</span>
+          </div>
+          <div class="ml-detail-row">
+            <span class="ml-detail-key">Based On</span>
+            <span class="ml-detail-val">Latest sensor readings</span>
+          </div>
+          <div class="ml-detail-row">
+            <span class="ml-detail-key">Model</span>
+            <span class="ml-detail-val">Random Forest Classifier</span>
+          </div>
+          <div class="ml-detail-row">
+            <span class="ml-detail-key">Last Updated</span>
+            <span class="ml-detail-val" id="mlLastUpdated">—</span>
+          </div>
+          <div class="ml-detail-row">
+            <span class="ml-detail-key">Inputs Used</span>
+            <span class="ml-detail-val" id="mlInputs">Angle, Grip, Swelling Log</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- [NEW] Recommended Rehabilitation Exercises -->
+  <div>
+    <div class="section-label">Rehabilitation Exercises</div>
+    <div class="rehab-panel">
+      <div class="rehab-panel-header">
+        <div>
+          <div class="rehab-panel-title">Recommended Rehabilitation Exercises</div>
+          <div class="rehab-panel-sub">Personalised exercise plan based on current severity prediction</div>
+        </div>
+        <div class="rehab-badge">&#9654; Auto-Updated</div>
+      </div>
+      <div class="rehab-body">
+        <div id="rehabSeverityTag" class="rehab-severity-tag" style="display:none;"></div>
+        <div id="rehabWarning" class="rehab-warning">
+          &#9888;&nbsp; Avoid excessive wrist movement. Perform only the recommended exercise gently.
+        </div>
+        <div id="rehabExercises" class="rehab-exercises">
+          <!-- All 4 exercise cards are rendered here by JS on load and on each update -->
+        </div>
+      </div>
+    </div>
+  </div>
+  <div>
+    <div class="section-label">Patient Profile</div>
+    <div class="profile-section" id="profileSection">
+
+      <!-- Header row -->
+      <div class="profile-header">
+        <div class="profile-header-left">
+          <div class="profile-avatar" id="profileAvatar">&#128100;</div>
+          <div class="profile-name-block">
+            <div class="pname" id="profileDisplayName">Patient</div>
+            <div class="pmember" id="profileMemberSince">Member since 2026</div>
+          </div>
+        </div>
+        <button class="profile-edit-btn" onclick="toggleEditProfile()">&#9998; Edit Profile</button>
+      </div>
+
+      <div class="profile-body">
+
+        <!-- Stats row -->
+        <div class="profile-stats">
+          <div class="stat-card">
+            <div class="stat-val" id="statReadings">0</div>
+            <div class="stat-label">Total Readings</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-val" id="statDays">0</div>
+            <div class="stat-label">Days Active</div>
+          </div>
+          <div class="stat-card severity">
+            <div class="stat-val" id="statSeverity">—</div>
+            <div class="stat-label">Current Severity</div>
+          </div>
+        </div>
+
+        <!-- Fields grid -->
+        <div class="profile-fields">
+
+          <div class="profile-field">
+            <div class="field-label">Full Name</div>
+            <div class="field-value not-set" id="dispName">Not set</div>
+            <input class="field-input" id="inpName" type="text" placeholder="Enter full name" />
+          </div>
+
+          <div class="profile-field">
+            <div class="field-label">Age</div>
+            <div class="field-value not-set" id="dispAge">Not set</div>
+            <input class="field-input" id="inpAge" type="number" min="1" max="120" placeholder="Age in years" />
+          </div>
+
+          <div class="profile-field">
+            <div class="field-label">Gender</div>
+            <div class="field-value not-set" id="dispGender">Not set</div>
+            <select class="field-input" id="inpGender" style="font-weight:bold;">
+              <option value="" disabled>Select…</option>
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+              <option value="Other">Other</option>
+              <option value="Prefer not to say">Prefer not to say</option>
+            </select>
+          </div>
+
+          <div class="profile-field">
+            <div class="field-label">Email</div>
+            <div class="field-value not-set" id="dispEmail">Not set</div>
+            <input class="field-input" id="inpEmail" type="email" placeholder="Enter email" />
+          </div>
+
+          <div class="profile-field">
+            <div class="field-label">Date of Birth</div>
+            <div class="field-value not-set" id="dispDob">Not set</div>
+            <input class="field-input" id="inpDob" type="date" />
+          </div>
+
+          <div class="profile-field">
+            <div class="field-label">Phone</div>
+            <div class="field-value not-set" id="dispPhone">Not set</div>
+            <input class="field-input" id="inpPhone" type="tel" placeholder="Enter phone number" />
+          </div>
+
+          <div class="profile-field" style="grid-column: 1 / -1;">
+            <div class="field-label">Emergency Contact</div>
+            <div class="field-value not-set" id="dispEmergency">Not set</div>
+            <input class="field-input" id="inpEmergency" type="text" placeholder="Name and phone number" />
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Session Log Table -->
+  <div>
+    <div class="section-label">Session Log</div>
+    <div id="sessionLogPanel" style="border:1.5px solid #a8c0e8;background:linear-gradient(160deg,#f5f9ff,#eef4ff);overflow:hidden;box-shadow:0 4px 18px rgba(10,31,68,0.10);">
+      <div style="background:linear-gradient(135deg,#0a1f44 0%,#0d3080 60%,#1155cc 100%);padding:14px 20px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 3px 10px rgba(10,31,68,0.18);">
+        <div>
+          <div style="font-size:16px;font-weight:bold;color:#ffffff;letter-spacing:1px;">Session Records</div>
+          <div style="font-size:12px;color:#8899cc;margin-top:3px;">Final result recorded after each completed test step</div>
+        </div>
+        <span id="logCount" style="background:#1a3a6a;color:#55aaff;border:1px solid #3355aa;padding:4px 12px;font-size:11px;font-weight:bold;letter-spacing:1px;text-transform:uppercase;">0 Records</span>
+      </div>
+      <div style="padding:16px 20px;overflow-x:auto;">
+        <table id="sessionTable" style="width:100%;border-collapse:collapse;font-family:'Poppins',sans-serif;font-size:13px;">
+          <thead>
+            <tr style="background:linear-gradient(90deg,#e8f0ff,#dde8ff);border-bottom:2px solid #b0c8ee;">
+              <th style="padding:10px 12px;text-align:left;color:#0a1f44;letter-spacing:1px;text-transform:uppercase;font-size:11px;white-space:nowrap;">Time</th>
+              <th style="padding:10px 12px;text-align:left;color:#0a1f44;letter-spacing:1px;text-transform:uppercase;font-size:11px;white-space:nowrap;">Patient</th>
+              <th style="padding:10px 12px;text-align:left;color:#0a1f44;letter-spacing:1px;text-transform:uppercase;font-size:11px;white-space:nowrap;">Age</th>
+              <th style="padding:10px 12px;text-align:left;color:#0a1f44;letter-spacing:1px;text-transform:uppercase;font-size:11px;white-space:nowrap;">Angle (°)</th>
+              <th style="padding:10px 12px;text-align:left;color:#0a1f44;letter-spacing:1px;text-transform:uppercase;font-size:11px;white-space:nowrap;">Grip (%)</th>
+              <th style="padding:10px 12px;text-align:left;color:#0a1f44;letter-spacing:1px;text-transform:uppercase;font-size:11px;white-space:nowrap;">Swelling</th>
+              <th style="padding:10px 12px;text-align:left;color:#0a1f44;letter-spacing:1px;text-transform:uppercase;font-size:11px;white-space:nowrap;">ML Prediction</th>
+              <th style="padding:10px 12px;text-align:left;color:#0a1f44;letter-spacing:1px;text-transform:uppercase;font-size:11px;white-space:nowrap;">Confidence</th>
+            </tr>
+          </thead>
+          <tbody id="sessionTableBody">
+            <tr id="noRecordsRow">
+              <td colspan="8" style="padding:28px;text-align:center;color:#aabbcc;font-style:italic;letter-spacing:1px;">No readings yet. Start a session to record data.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Medical Disclaimer Banner -->
+  <div style="border:2px solid #e0c040;background:linear-gradient(135deg,#fffde8,#fff8cc);padding:0;overflow:hidden;box-shadow:0 4px 18px rgba(180,140,0,0.13);margin-top:4px;">
+    <div style="background:linear-gradient(135deg,#7a5c00,#b88a00);padding:11px 20px;display:flex;align-items:center;gap:10px;">
+      <span style="font-size:18px;">&#9888;</span>
+      <span style="font-size:13px;font-weight:bold;color:#fff8cc;letter-spacing:1.5px;text-transform:uppercase;">Medical Disclaimer</span>
+    </div>
+    <div style="padding:16px 22px 18px;display:flex;flex-direction:column;gap:8px;">
+      <p style="font-size:13.5px;color:#4a3800;line-height:1.8;font-family:'Poppins',sans-serif;">
+        The assessments, predictions, and exercise recommendations provided by this system are generated by an AI-assisted analytical model and are intended solely as a <strong>supportive tool</strong> — not a substitute for qualified medical advice, clinical diagnosis, or professional treatment. The results should not be used to make independent health decisions.
+      </p>
+      <p style="font-size:13.5px;color:#4a3800;line-height:1.8;font-family:'Poppins',sans-serif;">
+        This system is designed to help you better understand and monitor your condition over time, and to guide rehabilitation exercises under appropriate circumstances. It does <strong>not</strong> replace the judgment of a certified physician, rheumatologist, or physiotherapist.
+      </p>
+      <p style="font-size:13.5px;color:#7a0000;font-weight:bold;line-height:1.8;font-family:'Poppins',sans-serif;border-left:4px solid #cc4400;padding-left:12px;">
+        If you experience worsening pain, significant swelling, loss of function, or any new or concerning symptoms — please consult a qualified healthcare professional promptly. Do not delay medical attention based on the output of this system.
+      </p>
+    </div>
+  </div>
+
+</div><!-- /container -->
+
+<!-- ── Patient Entry Modal ── -->
+<div id="patientModal" style="display:flex;position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,0.82);align-items:center;justify-content:center;">
+  <div style="background:linear-gradient(160deg,#f5f9ff,#eef4ff);border:2px solid #a8c0e8;width:94vw;max-width:460px;box-shadow:0 8px 40px rgba(10,31,68,0.35);overflow:hidden;">
+    <!-- Modal Header -->
+    <div style="background:linear-gradient(135deg,#0a1f44 0%,#0d3080 60%,#1155cc 100%);padding:18px 24px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 3px 10px rgba(10,31,68,0.18);">
+      <div>
+        <div style="font-size:17px;font-weight:bold;color:#ffffff;letter-spacing:1.5px;text-transform:uppercase;">Patient Information</div>
+        <div style="font-size:12px;color:#8899cc;margin-top:3px;letter-spacing:1px;">Required before starting the test</div>
+      </div>
+      <span style="font-size:26px;">&#128100;</span>
+    </div>
+    <!-- Modal Body -->
+    <div style="padding:24px 28px 24px;display:flex;flex-direction:column;gap:16px;">
+
+      <!-- Row 1: Name (full width) -->
+      <div style="display:flex;flex-direction:column;gap:6px;">
+        <label style="font-size:11px;color:#5a6a88;text-transform:uppercase;letter-spacing:2px;font-weight:bold;font-family:'Poppins',sans-serif;">Patient Name <span style="color:#cc0000;">*</span></label>
+        <input id="patientNameInput" type="text" placeholder="Enter full name"
+          style="font-size:15px;font-family:'Poppins',sans-serif;color:#0a1f44;font-weight:bold;border:1.5px solid #b8cce8;padding:11px 14px;outline:none;background:#ffffff;border-radius:2px;transition:border-color 0.2s;"
+          onfocus="this.style.borderColor='#2979ff'" onblur="this.style.borderColor='#b8cce8'" />
+      </div>
+
+      <!-- Row 2: Age + Gender side by side -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+        <div style="display:flex;flex-direction:column;gap:6px;">
+          <label style="font-size:11px;color:#5a6a88;text-transform:uppercase;letter-spacing:2px;font-weight:bold;font-family:'Poppins',sans-serif;">Age <span style="color:#cc0000;">*</span></label>
+          <input id="patientAgeInput" type="number" min="1" max="120" placeholder="Years"
+            style="font-size:15px;font-family:'Poppins',sans-serif;color:#0a1f44;font-weight:bold;border:1.5px solid #b8cce8;padding:11px 14px;outline:none;background:#ffffff;border-radius:2px;transition:border-color 0.2s;"
+            onfocus="this.style.borderColor='#2979ff'" onblur="this.style.borderColor='#b8cce8'" />
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px;">
+          <label style="font-size:11px;color:#5a6a88;text-transform:uppercase;letter-spacing:2px;font-weight:bold;font-family:'Poppins',sans-serif;">Gender <span style="color:#cc0000;">*</span></label>
+          <select id="patientGenderInput"
+            style="font-size:14px;font-family:'Poppins',sans-serif;color:#0a1f44;font-weight:bold;border:1.5px solid #b8cce8;padding:11px 14px;outline:none;background:#ffffff;border-radius:2px;transition:border-color 0.2s;cursor:pointer;"
+            onfocus="this.style.borderColor='#2979ff'" onblur="this.style.borderColor='#b8cce8'">
+            <option value="" disabled selected>Select…</option>
+            <option value="Male">Male</option>
+            <option value="Female">Female</option>
+            <option value="Other">Other</option>
+            <option value="Prefer not to say">Prefer not to say</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Row 3: Phone (optional) -->
+      <div style="display:flex;flex-direction:column;gap:6px;">
+        <label style="font-size:11px;color:#5a6a88;text-transform:uppercase;letter-spacing:2px;font-weight:bold;font-family:'Poppins',sans-serif;">Phone Number <span style="color:#8899aa;font-weight:normal;">(optional)</span></label>
+        <input id="patientPhoneInput" type="tel" placeholder="Enter phone number"
+          style="font-size:15px;font-family:'Poppins',sans-serif;color:#0a1f44;font-weight:bold;border:1.5px solid #b8cce8;padding:11px 14px;outline:none;background:#ffffff;border-radius:2px;transition:border-color 0.2s;"
+          onfocus="this.style.borderColor='#2979ff'" onblur="this.style.borderColor='#b8cce8'" />
+      </div>
+
+      <div id="patientModalError" style="display:none;background:#fff0f0;border:1.5px solid #cc0000;color:#8a0000;padding:9px 14px;font-size:13px;font-weight:bold;letter-spacing:0.5px;">Please fill in Name, Age and Gender.</div>
+
+      <button onclick="confirmPatient()"
+        style="background:linear-gradient(135deg,#0a1f44,#1155cc);border:none;color:#ffffff;padding:13px 20px;font-family:'Poppins',sans-serif;font-size:15px;font-weight:bold;cursor:pointer;letter-spacing:1.5px;text-transform:uppercase;box-shadow:0 3px 12px rgba(10,31,68,0.25);transition:background 0.2s,transform 0.1s;margin-top:4px;"
+        onmouseover="this.style.background='linear-gradient(135deg,#1155cc,#2979ff)'"
+        onmouseout="this.style.background='linear-gradient(135deg,#0a1f44,#1155cc)'"
+        onmousedown="this.style.transform='translateY(1px)'" onmouseup="this.style.transform='translateY(0)'">
+        &#10003; Confirm &amp; Start Session
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── Constants ──────────────────────────────────────────────────────────────
+const MAX_POINTS = 80;
+
+// ── Current Patient ─────────────────────────────────────────────────────────
+let currentPatient = { name: '', age: '' };
+let sessionRecords = [];   // array of record objects for the log & CSV
+
+function confirmPatient() {
+  const nameVal   = document.getElementById('patientNameInput').value.trim();
+  const ageVal    = document.getElementById('patientAgeInput').value.trim();
+  const genderVal = document.getElementById('patientGenderInput').value;
+  const phoneVal  = document.getElementById('patientPhoneInput').value.trim();
+
+  if (!nameVal || !ageVal || isNaN(parseInt(ageVal)) || !genderVal) {
+    document.getElementById('patientModalError').style.display = 'block';
+    return;
+  }
+
+  // ── Detect if this is the SAME patient (same name + age + gender) ──────
+  const isSamePatient = (
+    profileData.name && profileData.age && profileData.gender &&
+    profileData.name.trim().toLowerCase()    === nameVal.toLowerCase() &&
+    profileData.age.trim()                   === ageVal &&
+    (profileData.gender || '').toLowerCase() === genderVal.toLowerCase()
+  );
+
+  currentPatient.name = nameVal;
+  currentPatient.age  = ageVal;
+
+  // ── Sync ALL collected info directly into patient profile ──────────────
+  profileData.name   = nameVal;
+  profileData.age    = ageVal;
+  profileData.gender = genderVal;
+  if (phoneVal) profileData.phone = phoneVal;
+
+  // ── Reset stats for a NEW / DIFFERENT patient ──────────────────────────
+  if (!isSamePatient) {
+    profileData.totalReadings = 0;
+    profileData.daysActive    = 0;
+    profileData.severity      = '';
+    profileData.lastActiveDay = '';
+    profileData.memberSince   = '';
+    profileData.email         = '';
+    profileData.dob           = '';
+    profileData.emergency     = '';
+    if (!phoneVal) profileData.phone = '';
+  }
+
+  // Set memberSince on first registration (or after reset for new patient)
+  if (!profileData.memberSince) {
+    const now = new Date();
+    profileData.memberSince = now.toLocaleString('default', { month: 'long' }) + ' ' + now.getFullYear();
+  }
+
+  saveProfile();
+  renderProfile();
+
+  document.getElementById('patientModal').style.display = 'none';
+}
+
+// ── Refresh Page ─────────────────────────────────────────────────────────────
+async function refreshPage() {
+  // 1. Close serial port cleanly if it is still open
+  if (serialActive || serialPort) {
+    serialActive = false;
+    try { if (serialReader) { await serialReader.cancel(); serialReader = null; } } catch {}
+    try { if (serialPort)   { await serialPort.close();   serialPort   = null; } } catch {}
+  }
+  serialReader = null;
+  serialPort   = null;
+  serialActive = false;
+  readingComplete = false;
+
+  // 2. Reset step-progress pips
+  [1,2,3,4].forEach(i => {
+    const pip = document.getElementById('pip' + i);
+    if (pip) pip.classList.remove('done','current');
+  });
+
+  // 3. Reset OLED
+  document.getElementById('oledStep').textContent        = '— WAITING FOR DATA —';
+  document.getElementById('oledPhase').textContent       = 'READY';
+  document.getElementById('oledInstruction').textContent = 'Press "Start Monitoring" to begin';
+  document.getElementById('oledResult').style.display    = 'none';
+
+  // 4. Reset live-value cards
+  ['valAngle','valGrip','gValAngle','gValGrip'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = '—';
+  });
+  ['cardAngle','cardGrip'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.classList.remove('active');
+  });
+
+  // 5. Reset graph panels
+  ['panelAngle','panelGrip'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) { el.classList.remove('active'); el.classList.add('inactive'); }
+  });
+
+  // 6. Clear only rolling display buffers — keep fullBuffers so the graph
+  //    continues to accumulate all readings for the current patient.
+  Object.keys(buffers).forEach(k => { buffers[k] = []; timeLabels[k] = []; });
+  // NOTE: fullBuffers / fullTimeLabels / fullTimestamps are intentionally
+  //       NOT cleared here — they persist across monitoring cycles for the
+  //       same patient and are only reset in newSubject().
+
+  // 7. Reset ML state
+  mlState.angle = null; mlState.fsr = null; mlState.grip = null;
+
+  // 8. Reset serial state tracker
+  serialState.step = ''; serialState.phase = '';
+  serialState.instruction = ''; serialState.lastROM = null; serialState.lastGrip = null;
+
+  // 9. Reset swelling selection
+  swellingLevel = null;
+  document.querySelectorAll('.swelling-option').forEach(o => o.classList.remove('selected'));
+  const sw = document.getElementById('swellingWarning');
+  if (sw) sw.style.display = '';
+
+  // 9b. Cancel any active inter-cycle gap
+  if (typeof cycleGapTimer !== 'undefined' && cycleGapTimer) {
+    clearInterval(cycleGapTimer); cycleGapTimer = null;
+  }
+  if (typeof cycleGapActive !== 'undefined') cycleGapActive = false;
+
+  // 10. Re-enable & reset Start Monitoring button
+  const btn = document.getElementById('btnConnect');
+  btn.textContent = '⛓ Start Monitoring';
+  btn.disabled    = false;
+
+  setSerialStatus('Ready — press Start Monitoring', '#2979ff');
+}
+
+// ── New Subject ──────────────────────────────────────────────────────────────
+async function newSubject() {
+  if (!confirm('Start a new subject? This will clear current readings but keep the session log.')) return;
+
+  // 1. Close serial port cleanly if still open
+  if (serialActive || serialPort) {
+    serialActive = false;
+    try { if (serialReader) { await serialReader.cancel(); serialReader = null; } } catch {}
+    try { if (serialPort)   { await serialPort.close();   serialPort   = null; } } catch {}
+  }
+  serialReader    = null;
+  serialPort      = null;
+  serialActive    = false;
+  readingComplete = false;
+
+  // 2. Reset step-progress pips
+  [1,2,3,4].forEach(i => {
+    const pip = document.getElementById('pip' + i);
+    if (pip) pip.classList.remove('done','current');
+  });
+
+  // 3. Reset OLED
+  document.getElementById('oledStep').textContent        = '— WAITING FOR DATA —';
+  document.getElementById('oledPhase').textContent       = 'READY';
+  document.getElementById('oledInstruction').textContent = 'Press "Start Monitoring" to begin';
+  document.getElementById('oledResult').style.display    = 'none';
+
+  // 4. Reset live-value cards
+  ['valAngle','valGrip','gValAngle','gValGrip'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = '—';
+  });
+  ['cardAngle','cardGrip'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.classList.remove('active');
+  });
+
+  // 5. Reset graph panels
+  ['panelAngle','panelGrip'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) { el.classList.remove('active'); el.classList.add('inactive'); }
+  });
+
+  // 6. Clear ALL chart buffers — rolling + full history + timestamps
+  Object.keys(buffers).forEach(k => { buffers[k] = []; timeLabels[k] = []; });
+  Object.values(charts).forEach(c => {
+    c.data.labels = []; c.data.datasets[0].data = []; c.update();
+  });
+  fullBuffers.angle    = []; fullBuffers.grip    = [];
+  fullTimeLabels.angle = []; fullTimeLabels.grip = [];
+  if (typeof fullTimestamps !== 'undefined') {
+    fullTimestamps.angle = []; fullTimestamps.grip = [];
+  }
+
+  // 7. Reset ML state
+  mlState.angle = null; mlState.fsr = null; mlState.grip = null;
+
+  // 8. Reset serial state tracker
+  serialState.step        = ''; serialState.phase = '';
+  serialState.instruction = ''; serialState.lastROM = null; serialState.lastGrip = null;
+
+  // 9. Reset swelling
+  swellingLevel = null;
+  document.querySelectorAll('.swelling-option').forEach(o => o.classList.remove('selected'));
+  const sw = document.getElementById('swellingWarning');
+  if (sw) sw.style.display = '';
+
+  // 10. Cancel cycle gap timer
+  if (typeof cycleGapTimer !== 'undefined' && cycleGapTimer) {
+    clearInterval(cycleGapTimer); cycleGapTimer = null;
+  }
+  if (typeof cycleGapActive !== 'undefined') cycleGapActive = false;
+
+  // 11. Reset Start Monitoring button
+  const btn = document.getElementById('btnConnect');
+  if (btn) { btn.textContent = '⛓ Start Monitoring'; btn.disabled = false; }
+  setSerialStatus('Ready — press Start Monitoring', '#2979ff');
+
+  // 12. Clear patient and show modal
+  currentPatient = { name: '', age: '' };
+  document.getElementById('patientNameInput').value    = '';
+  document.getElementById('patientAgeInput').value     = '';
+  document.getElementById('patientGenderInput').value  = '';
+  document.getElementById('patientPhoneInput').value   = '';
+  document.getElementById('patientModalError').style.display = 'none';
+  document.getElementById('patientModal').style.display = 'flex';
+}
+
+// ── Session Log ──────────────────────────────────────────────────────────────
+const SWELLING_LABELS = ['None','Mild','Moderate','Severe'];
+
+function addSessionRecord(angle, grip, swelling, prediction, confidence) {
+  const now = new Date();
+  const rec = {
+    time:       now.toLocaleDateString('en-GB') + ' ' + now.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'}),
+    name:       currentPatient.name || '—',
+    age:        currentPatient.age  || '—',
+    angle:      angle !== null ? angle.toFixed(1) : '—',
+    grip:       grip  !== null ? grip.toFixed(1)  : '—',
+    swelling:   swelling !== null ? SWELLING_LABELS[swelling] : '—',
+    prediction: prediction,
+    confidence: confidence + '%'
+  };
+  sessionRecords.push(rec);
+  renderSessionRow(rec);
+
+  // ── Increment totalReadings exactly ONCE per completed session ──
+  profileData.totalReadings = (profileData.totalReadings || 0) + 1;
+  const today = new Date().toDateString();
+  if (profileData.lastActiveDay !== today) {
+    profileData.lastActiveDay = today;
+    profileData.daysActive = (profileData.daysActive || 0) + 1;
+  }
+  saveProfile();
+  renderProfile();
+}
+
+function renderSessionRow(rec) {
+  const tbody = document.getElementById('sessionTableBody');
+  // Remove "no records" placeholder if present
+  const noRow = document.getElementById('noRecordsRow');
+  if (noRow) noRow.remove();
+
+  const sevColors = { Normal:'#009944', Mild:'#0055dd', Moderate:'#dd7700', Severe:'#cc0000' };
+  const color = sevColors[rec.prediction] || '#0a1f44';
+  const isEven = (sessionRecords.length % 2 === 0);
+
+  const tr = document.createElement('tr');
+  tr.style.background = isEven ? '#f5f9ff' : '#ffffff';
+  tr.style.borderBottom = '1px solid #dde8f8';
+  tr.innerHTML = `
+    <td style="padding:9px 12px;color:#5a6a88;white-space:nowrap;">${rec.time}</td>
+    <td style="padding:9px 12px;font-weight:bold;color:#0a1f44;">${rec.name}</td>
+    <td style="padding:9px 12px;color:#0a1f44;">${rec.age}</td>
+    <td style="padding:9px 12px;color:#2979ff;font-weight:bold;">${rec.angle}</td>
+    <td style="padding:9px 12px;color:#00c853;font-weight:bold;">${rec.grip}</td>
+    <td style="padding:9px 12px;color:#7a4400;">${rec.swelling}</td>
+    <td style="padding:9px 12px;font-weight:bold;color:${color};letter-spacing:1px;text-transform:uppercase;">${rec.prediction}</td>
+    <td style="padding:9px 12px;color:#5a6a88;">${rec.confidence}</td>
+  `;
+  tbody.insertBefore(tr, tbody.firstChild);  // newest on top
+
+  document.getElementById('logCount').textContent = sessionRecords.length + ' Record' + (sessionRecords.length !== 1 ? 's' : '');
+}
+
+// ── Generate Patient Report ────────────────────────────────────────────────
+function generatePatientReport() {
+  const name       = currentPatient.name || profileData.name || 'Unknown';
+  const age        = currentPatient.age  || '—';
+  const now        = new Date();
+  const dateStr    = now.toLocaleDateString('en-GB', { day:'2-digit', month:'long', year:'numeric' });
+  const timeStr    = now.toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' });
+
+  // Collect latest sensor values
+  const lastAngle  = mlState.angle !== null ? mlState.angle.toFixed(1) + '°' : '—';
+  const lastGrip   = mlState.grip  !== null ? mlState.grip.toFixed(1)  + ' %' : '—';
+  const swLabels   = ['None','Mild','Moderate','Severe'];
+  const swText     = swellingLevel !== null ? swLabels[swellingLevel] : '—';
+
+  // ML Prediction
+  const predLabel  = document.getElementById('mlPredValue').textContent  || '—';
+  const confLabel  = document.getElementById('mlConfLabel').textContent  || '—';
+  const sevColors  = { Normal:'#009944', Mild:'#0055dd', Moderate:'#dd7700', Severe:'#cc0000' };
+  const predColor  = sevColors[predLabel] || '#0a1f44';
+
+  // ROM classification
+  const romNum = mlState.angle;
+  let romClass = '—';
+  if (romNum !== null) {
+    if (romNum >= 120) romClass = 'Normal (≥120°)';
+    else if (romNum >= 60) romClass = 'Mild Restriction (60–119°)';
+    else if (romNum >= 30) romClass = 'Moderate Restriction (30–59°)';
+    else romClass = 'Severe Restriction (<30°)';
+  }
+
+  // Grip classification
+  const gripNum = mlState.grip;
+  let gripClass = '—';
+  if (gripNum !== null) {
+    if (gripNum >= 100) gripClass = 'Good (≥100%)';
+    else if (gripNum >= 50) gripClass = 'Mild Weakness (50–99%)';
+    else if (gripNum >= 20) gripClass = 'Moderate Weakness (20–49%)';
+    else gripClass = 'Poor (<20%)';
+  }
+
+  // Recommended exercises
+  const highlights = { Normal:['Flexion','Extension'], Mild:['Flexion','Extension','Deviation'], Moderate:['Flexion','Extension','Grip Improvement'], Severe:['Grip Improvement'] };
+  const allExNames = ['Flexion','Extension','Deviation','Grip Improvement'];
+  const allExDesc  = {
+    'Flexion':          'Bend the wrist gently downward, hold for 1 second, then return. Improves flexion range of motion.',
+    'Extension':        'Bend the wrist slowly upward, hold for 1 second, then return. Improves extension range of motion.',
+    'Deviation':        'Tilt the wrist toward the thumb and little finger alternately. Improves lateral wrist mobility.',
+    'Grip Improvement': 'Open and close the hand slowly and fully. One rep = open → close → open. Builds grip strength progressively.',
+  };
+  const allExReasons = {
+    'Flexion':          { Normal:'Maintains full wrist flexion range and joint lubrication.', Mild:'Gently restores flexion range lost due to mild stiffness.', Moderate:'Controlled flexion reduces stiffness without stressing the joint.', Severe:'Rest joint — light passive movements only if pain-free.' },
+    'Extension':        { Normal:'Keeps extension range optimal and strengthens supporting tendons.', Mild:'Slow extension counters mild stiffness from arthritis.', Moderate:'Slow, controlled extension maintains joint mobility.', Severe:'Avoid extension under pain — consult physiotherapist.' },
+    'Deviation':        { Normal:'Maintains full lateral wrist range.', Mild:'Radial and ulnar deviation improves lateral wrist mobility.', Moderate:'Perform gently; stop if pain increases.', Severe:'Avoid until inflammation reduces.' },
+    'Grip Improvement': { Normal:'Builds grip endurance and maintains hand strength.', Mild:'Gentle grip training slows strength loss.', Moderate:'Open-close grip exercises rebuild hand strength safely.', Severe:'Gentle grip exercise maintains minimum hand function without straining the wrist.' },
+  };
+  const recList  = highlights[predLabel] || highlights['Normal'];
+  const exerciseRows = allExNames.map(ex => {
+    const isRec   = recList.includes(ex);
+    const reason  = allExReasons[ex][predLabel] || allExReasons[ex]['Normal'];
+    const badge   = isRec ? `<span style="background:#e0f0ff;color:#0a3d91;border:1px solid #0a3d91;padding:2px 8px;font-size:10px;font-weight:bold;letter-spacing:1px;vertical-align:middle;margin-left:6px;">✓ RECOMMENDED</span>` : '';
+    const rowBg   = isRec ? '#f0f7ff' : '#fafcff';
+    const nameSt  = isRec ? 'color:#0a3d91;font-weight:bold;' : 'color:#0a1f44;font-weight:bold;';
+    return `<tr style="background:${rowBg};border-bottom:1px solid #dde8f8;">
+      <td style="padding:10px 14px;${nameSt}font-family:'Poppins',sans-serif;font-size:13px;">${ex}${badge}</td>
+      <td style="padding:10px 14px;color:#4a5a7a;font-family:'Poppins',sans-serif;font-size:12px;line-height:1.6;">${allExDesc[ex]}<br><em style="color:#888;font-size:11px;">${reason}</em></td>
+    </tr>`;
+  }).join('');
+
+  // Angle chart image
+  let angleChartImg = '';
+  try { angleChartImg = charts.angle.toBase64Image(); } catch(e) {}
+  let gripChartImg = '';
+  try { gripChartImg = charts.grip.toBase64Image(); } catch(e) {}
+
+  const chartSection = (angleChartImg || gripChartImg) ? `
+    <div style="margin-bottom:28px;">
+      <div class="section-head">Sensor Data Charts</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+        ${angleChartImg ? `<div style="border:1.5px solid #b8cce8;padding:12px;background:#f5f9ff;">
+          <div style="font-size:11px;font-weight:bold;color:#0a1f44;letter-spacing:2px;text-transform:uppercase;margin-bottom:8px;">Angle — ROM Test</div>
+          <img src="${angleChartImg}" style="width:100%;display:block;" />
+        </div>` : ''}
+        ${gripChartImg ? `<div style="border:1.5px solid #b8cce8;padding:12px;background:#f5f9ff;">
+          <div style="font-size:11px;font-weight:bold;color:#0a1f44;letter-spacing:2px;text-transform:uppercase;margin-bottom:8px;">Grip Strength Test</div>
+          <img src="${gripChartImg}" style="width:100%;display:block;" />
+        </div>` : ''}
+      </div>
+    </div>` : '';
+
+  const html = `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Patient Report — ${name}</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Poppins',sans-serif;background:#f0f4fb;color:#0a1f44;padding:24px 16px;font-size:14px;}
+  .report-wrap{max-width:820px;margin:0 auto;background:#ffffff;box-shadow:0 4px 24px rgba(10,31,68,0.13);overflow:hidden;}
+  .report-header{background:linear-gradient(135deg,#0a1f44 0%,#0d3080 60%,#1155cc 100%);padding:28px 32px;display:flex;align-items:flex-start;justify-content:space-between;}
+  .report-title{font-size:20px;font-weight:bold;color:#fff;letter-spacing:2px;text-transform:uppercase;line-height:1.3;}
+  .report-sub{font-size:12px;color:#8899cc;margin-top:4px;letter-spacing:1px;}
+  .report-date{font-size:12px;color:#aabbdd;text-align:right;letter-spacing:1px;}
+  .report-body{padding:28px 32px;display:flex;flex-direction:column;gap:26px;}
+  .section-head{font-size:12px;font-weight:bold;color:#1a44cc;letter-spacing:3px;text-transform:uppercase;border-left:4px solid #2979ff;padding:4px 0 4px 10px;background:linear-gradient(90deg,rgba(41,121,255,0.07),transparent);margin-bottom:14px;}
+  .patient-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+  .info-card{background:linear-gradient(135deg,#f5f8ff,#eaf0ff);border:1.5px solid #b8ccee;padding:12px 16px;}
+  .info-label{font-size:10px;color:#5a6a88;text-transform:uppercase;letter-spacing:2px;font-weight:bold;margin-bottom:4px;}
+  .info-value{font-size:16px;font-weight:bold;color:#0a1f44;}
+  .pred-box{display:flex;align-items:center;gap:18px;background:linear-gradient(135deg,#f5f8ff,#eaf0ff);border:1.5px solid #b8ccee;padding:18px 22px;}
+  .pred-label{font-size:11px;color:#5a6a88;text-transform:uppercase;letter-spacing:2px;font-weight:bold;}
+  .pred-value{font-size:42px;font-weight:bold;line-height:1;}
+  .pred-conf{font-size:13px;color:#5a6a88;margin-top:4px;}
+  .conf-bar-wrap{width:160px;background:#e8f0fa;height:10px;border-radius:5px;overflow:hidden;margin-top:6px;}
+  .conf-bar{height:100%;border-radius:5px;}
+  .reading-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+  .read-card{background:linear-gradient(135deg,#f5f8ff,#eaf0ff);border:1.5px solid #b8ccee;padding:14px 16px;text-align:center;}
+  .read-val{font-size:28px;font-weight:bold;color:#0a1f44;line-height:1;}
+  .read-unit{font-size:11px;color:#7a8aaa;margin-top:3px;}
+  .read-class{font-size:11px;font-weight:bold;margin-top:6px;text-transform:uppercase;letter-spacing:1px;}
+  table{width:100%;border-collapse:collapse;font-size:13px;}
+  thead tr{background:linear-gradient(90deg,#e8f0ff,#dde8ff);border-bottom:2px solid #b0c8ee;}
+  th{padding:9px 12px;text-align:left;color:#0a1f44;letter-spacing:1px;text-transform:uppercase;font-size:10px;}
+  .disclaimer{background:linear-gradient(135deg,#fffde8,#fff8cc);border:2px solid #e0c040;overflow:hidden;}
+  .disc-header{background:linear-gradient(135deg,#7a5c00,#b88a00);padding:10px 18px;display:flex;align-items:center;gap:8px;}
+  .disc-title{font-size:12px;font-weight:bold;color:#fff8cc;letter-spacing:1.5px;text-transform:uppercase;}
+  .disc-body{padding:14px 18px;display:flex;flex-direction:column;gap:8px;}
+  .disc-body p{font-size:12.5px;color:#4a3800;line-height:1.8;}
+  .disc-warn{font-size:12.5px;color:#7a0000;font-weight:bold;line-height:1.8;border-left:4px solid #cc4400;padding-left:10px;}
+  .print-btn{background:linear-gradient(135deg,#0a1f44,#1155cc);color:#fff;border:none;padding:11px 28px;font-family:'Poppins',sans-serif;font-size:14px;font-weight:bold;cursor:pointer;letter-spacing:1.5px;text-transform:uppercase;margin:0 32px 24px;}
+  .report-footer{background:#f0f4fb;border-top:1.5px solid #d0daf0;padding:14px 32px;font-size:11px;color:#8899aa;letter-spacing:1px;display:flex;justify-content:space-between;}
+  @media print{.print-btn{display:none!important;}body{background:#fff;padding:0;},.report-wrap{box-shadow:none;}}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"><\/script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"><\/script>
+<script>
+async function downloadAsPDF() {
+  const btn = document.getElementById('pdfDownloadBtn');
+  btn.textContent = 'Generating PDF\u2026';
+  btn.disabled = true;
+  try {
+    const reportEl = document.querySelector('.report-wrap');
+    const canvas = await html2canvas(reportEl, { scale:2, useCORS:true, logging:false, backgroundColor:'#ffffff' });
+    const imgData = canvas.toDataURL('image/jpeg', 0.95);
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF({ orientation:'portrait', unit:'mm', format:'a4' });
+    const pageW = pdf.internal.pageSize.getWidth();
+    const pageH = pdf.internal.pageSize.getHeight();
+    const ratio = Math.min(pageW / canvas.width, pageH / canvas.height);
+    const drawW = canvas.width * ratio;
+    const drawH = canvas.height * ratio;
+    pdf.addImage(imgData, 'JPEG', (pageW-drawW)/2, (pageH-drawH)/2, drawW, drawH);
+    const el = document.querySelector('.info-value');
+    const pname = el ? el.textContent.replace(/\s+/g,'-').replace(/[^a-zA-Z0-9\-]/g,'') : 'Patient';
+    pdf.save('Arthritis-Report-' + pname + '.pdf');
+  } catch(err) { alert('PDF generation failed: ' + err.message); }
+  finally { btn.textContent = '\uD83D\uDDA8 Save as PDF'; btn.disabled = false; }
+}
+<\/script>
+</head>
+<body>
+<div class="report-wrap">
+  <div class="report-header">
+    <div>
+      <div class="report-title">Smart Arthritis Monitoring System</div>
+      <div class="report-sub">Patient Diagnostic Report</div>
+    </div>
+    <div class="report-date">Generated: ${dateStr}<br>${timeStr}</div>
+  </div>
+
+  <div style="padding:0 32px;margin-top:20px;">
+    <button class="print-btn" id="pdfDownloadBtn" onclick="downloadAsPDF()">&#128438; Save as PDF</button>
+  </div>
+
+  <div class="report-body">
+
+    <!-- Patient Info -->
+    <div>
+      <div class="section-head">Patient Information</div>
+      <div class="patient-grid">
+        <div class="info-card"><div class="info-label">Patient Name</div><div class="info-value">${name}</div></div>
+        <div class="info-card"><div class="info-label">Age</div><div class="info-value">${age} yrs</div></div>
+        <div class="info-card"><div class="info-label">Report Date</div><div class="info-value">${dateStr}</div></div>
+      </div>
+    </div>
+
+    <!-- Sensor Readings Summary -->
+    <div>
+      <div class="section-head">Sensor Readings Summary</div>
+      <div class="reading-grid">
+        <div class="read-card">
+          <div class="info-label">Range of Motion</div>
+          <div class="read-val">${lastAngle}</div>
+          <div class="read-unit">degrees</div>
+          <div class="read-class" style="color:${romNum !== null && romNum >= 60 ? '#009944' : '#cc4400'}">${romClass}</div>
+        </div>
+        <div class="read-card">
+          <div class="info-label">Grip Strength</div>
+          <div class="read-val">${lastGrip}</div>
+          <div class="read-unit">% normalised</div>
+          <div class="read-class" style="color:${gripNum !== null && gripNum >= 50 ? '#009944' : '#cc4400'}">${gripClass}</div>
+        </div>
+        <div class="read-card">
+          <div class="info-label">Swelling Level</div>
+          <div class="read-val" style="font-size:22px;">${swText}</div>
+          <div class="read-unit">self-assessed</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Charts -->
+    ${chartSection}
+
+    <!-- ML Prediction -->
+    <div>
+      <div class="section-head">ML Model Prediction</div>
+      <div class="pred-box">
+        <div style="flex:1;">
+          <div class="pred-label">Predicted Severity</div>
+          <div class="pred-value" style="color:${predColor};">${predLabel}</div>
+          <div class="pred-conf">Confidence: ${confLabel}</div>
+          <div class="conf-bar-wrap"><div class="conf-bar" style="width:${confLabel};background:${predColor};"></div></div>
+        </div>
+        <div style="flex:1;font-size:12px;color:#5a6a88;line-height:1.8;border-left:1.5px solid #d0daf0;padding-left:18px;">
+          <strong style="color:#0a1f44;font-size:13px;display:block;margin-bottom:6px;">About this prediction</strong>
+          This result was generated by a Random Forest classifier trained on wrist angle (ROM), grip strength, and self-reported swelling level. The model outputs one of four severity classes: Normal, Mild, Moderate, or Severe.
+        </div>
+      </div>
+    </div>
+
+    <!-- Recommended Exercises -->
+    <div>
+      <div class="section-head">Recommended Rehabilitation Exercises</div>
+      <p style="font-size:12px;color:#5a6a88;margin-bottom:12px;">Based on the <strong>${predLabel}</strong> severity prediction, the following exercises have been identified. Highlighted exercises are specifically recommended for your current condition.</p>
+      <table>
+        <thead><tr><th style="width:220px;">Exercise</th><th>Description &amp; Rationale</th></tr></thead>
+        <tbody>${exerciseRows}</tbody>
+      </table>
+    </div>
+
+    <!-- Disclaimer -->
+    <div class="disclaimer">
+      <div class="disc-header"><span style="font-size:16px;">&#9888;</span><span class="disc-title">Medical Disclaimer</span></div>
+      <div class="disc-body">
+        <p>The assessments, predictions, and exercise recommendations provided by this system are generated by an AI-assisted analytical model and are intended solely as a <strong>supportive tool</strong> — not a substitute for qualified medical advice, clinical diagnosis, or professional treatment.</p>
+        <p>This system is designed to help you better understand and monitor your condition over time, and to guide rehabilitation exercises under appropriate circumstances. It does <strong>not</strong> replace the judgment of a certified physician, rheumatologist, or physiotherapist.</p>
+        <p class="disc-warn">If you experience worsening pain, significant swelling, loss of function, or any new or concerning symptoms — please consult a qualified healthcare professional promptly. Do not delay medical attention based on the output of this system.</p>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="report-footer">
+    <span>Smart Arthritis Monitoring &amp; Rehabilitation System</span>
+    <span>Generated ${dateStr} at ${timeStr}</span>
+  </div>
+</div>
+</body>
+</html>`;
+
+  const win = window.open('', '_blank');
+  win.document.write(html);
+  win.document.close();
+}
+
+const state = { buffer: '' };
+
+const buffers = { angle: [], grip: [] };
+
+// ── Build one Chart.js line chart ──────────────────────────────────────────
+function makeChart(id, label, lineColor, fillColor, yMin, yMax) {
+  const ctx = document.getElementById(id).getContext('2d');
+  return new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: [],
+      datasets: [{
+        label,
+        data: [],
+        borderColor: lineColor,
+        borderWidth: 2,
+        pointRadius: 3,
+        pointBackgroundColor: lineColor,
+        tension: 0.35,
+        fill: true,
+        backgroundColor: fillColor,
+      }]
+    },
+    options: {
+      animation: false,
+      responsive: true,
+      maintainAspectRatio: true,
+      plugins: {
+        legend: {
+          display: true,
+          position: 'top',
+          align: 'start',
+          labels: {
+            color: '#000000',
+            font: { family: 'Poppins', size: 12 },
+            boxWidth: 28, boxHeight: 12, padding: 10,
+          }
+        },
+        tooltip: {
+          callbacks: {
+            title: function(items) {
+              const idx = items[0].dataIndex;
+              const key = id === 'chartAngle' ? 'angle' : 'grip';
+              const ts  = (typeof fullTimeLabels !== 'undefined' && fullTimeLabels[key])
+                          ? fullTimeLabels[key][idx] : '';
+              return (items[0].label || '') + (ts ? '  (' + ts + ')' : '');
+            }
+          }
+        }
+      },
+      scales: {
+        x: {
+          display: true,
+          ticks: {
+            color: '#000000',
+            font: { family: 'Poppins', size: 10 },
+            maxTicksLimit: 12,
+            maxRotation: 35,
+          },
+          grid:   { color: '#c8d4ec' },
+          border: { color: '#7a8aaa' },
+        },
+        y: {
+          min: yMin !== undefined ? yMin : undefined,
+          max: yMax !== undefined ? yMax : undefined,
+          ticks: {
+            color: '#000000',
+            font: { family: 'Poppins', size: 12 },
+            ...(yMax === 250 ? {
+              callback: function(value) {
+                return [0, 50, 100, 150, 200, 250].includes(value) ? value : null;
+              },
+              stepSize: 50,
+            } : { maxTicksLimit: 6 }),
+          },
+          grid:   { color: '#b8c8e0' },
+          border: { color: '#7a8aaa' },
+        }
+      }
+    }
+  });
+}
+
+// Two charts — Angle (ROM) and Grip Strength only
+const charts = {
+  angle: makeChart('chartAngle', 'Mobility (degrees)', '#2979ff', 'rgba(41,121,255,0.35)', 0, undefined),
+  grip:  makeChart('chartGrip',  'Grip Strength (%)',  '#00c853', 'rgba(0,200,83,0.35)',   0, 250),
+};
+
+// ── Rolling push to a chart with real timestamps ──────────────────────────
+const timeLabels = { angle: [], grip: [] };
+
+function nowLabel() {
+  const d = new Date();
+  return d.toLocaleTimeString([], { hour:'2-digit', minute:'2-digit', second:'2-digit' });
+}
+
+function pushChart(key, value) {
+  const chart = charts[key];
+  const buf   = buffers[key];
+  const tBuf  = timeLabels[key];
+  buf.push(value);
+  tBuf.push(nowLabel());
+  if (buf.length  > MAX_POINTS) { buf.shift();  tBuf.shift(); }
+  chart.data.labels           = [...tBuf];
+  chart.data.datasets[0].data = [...buf];
+  chart.update('none');
+}
+
+// ── Activate / dim panels based on current phase ───────────────────────────
+const PHASE_GRAPH_MAP = {
+  'KEEP HAND FLAT':      ['angle'],
+  'BEND DOWN':           ['angle'],
+  'BEND UP':             ['angle'],
+  'LEFT DEVIATION':      ['angle'],
+  'RIGHT DEVIATION':     ['angle'],
+  'ROM RESULT':          ['angle'],
+  'STABILIZING SENSOR':  [],
+  'BASELINE COLLECTION': [],
+  'BASELINE LOCKED':     [],
+  'SQUEEZE NOW':         ['grip'],
+  'CALCULATING GRIP':    ['grip'],
+  'GRIP RESULT':         ['grip'],
+  'HEALTHY JOINT':       [],
+  'TEST JOINT':          [],
+  'SWELLING RESULT':     [],
+};
+
+function activateGraphs(phase) {
+  const active = PHASE_GRAPH_MAP[phase.toUpperCase()] || [];
+  ['angle','grip'].forEach(k => {
+    const id = 'panel' + k.charAt(0).toUpperCase() + k.slice(1);
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (active.includes(k)) {
+      el.classList.add('active');
+      el.classList.remove('inactive');
+    } else {
+      el.classList.remove('active');
+      el.classList.add('inactive');
+    }
+  });
+}
+
+// ── Step → pip index (0-based) ─────────────────────────────────────────────
+const STEP_PIP = { 'STEP 1': 0, 'STEP 2': 1, 'STEP 3': 2, 'STEP 4': 3 };
+
+// ── Process one decoded JSON packet ───────────────────────────────────────
+function processPacket(obj) {
+  const step        = (obj.step        || '').toString().trim();
+  const phase       = (obj.phase       || '').toString().trim();
+  const instruction = (obj.instruction || '').toString().trim();
+  const angle       = parseFloat(obj.angle);
+  const fsr         = parseFloat(obj.fsr);
+  const grip        = parseFloat(obj.grip);
+  const distance    = parseFloat(obj.distance);
+  const result      = (obj.result      || '').toString().trim();
+
+  // Update OLED
+  if (step)        document.getElementById('oledStep').textContent = step;
+  if (phase)       document.getElementById('oledPhase').textContent = phase;
+  if (instruction) document.getElementById('oledInstruction').textContent = instruction;
+
+  // Result badge on OLED
+  const resEl = document.getElementById('oledResult');
+  if (result) {
+    resEl.style.display = 'inline-block';
+    resEl.textContent   = result;
+    resEl.className     = 'oled-result';
+    const r = result.toUpperCase();
+    if      (r.includes('NORMAL') || r.includes('GOOD') || r.includes('MILD'))   resEl.classList.add('good');
+    else if (r.includes('MODERATE'))                                               resEl.classList.add('warn');
+    else if (r.includes('SEVERE') || r.includes('POOR') || r.includes('LIMITED')) resEl.classList.add('bad');
+    else                                                                            resEl.classList.add('info');
+  } else {
+    resEl.style.display = 'none';
+  }
+
+  // Update profile stats
+  if (result) updateProfileStats(result);
+
+  // Progress pips
+  const pipIdx = STEP_PIP[step.toUpperCase()];
+  if (pipIdx !== undefined) {
+    [0,1,2,3].forEach(i => {
+      const pip = document.getElementById('pip' + (i + 1));
+      if      (i < pipIdx)   { pip.classList.add('done');    pip.classList.remove('current'); }
+      else if (i === pipIdx) { pip.classList.add('current'); pip.classList.remove('done'); }
+      else                   { pip.classList.remove('done','current'); }
+    });
+  }
+
+  // Helper: update card + graph header readout
+  function setVal(valId, cardId, gValId, val, decimals) {
+    if (val !== null && !isNaN(val)) {
+      const formatted = decimals ? val.toFixed(decimals) : Math.round(val);
+      document.getElementById(valId).textContent  = formatted;
+      document.getElementById(gValId).textContent = formatted;
+      document.getElementById(cardId).classList.add('active');
+    }
+  }
+  setVal('valAngle', 'cardAngle', 'gValAngle', angle, 1);
+  setVal('valGrip',  'cardGrip',  'gValGrip',  grip,  1);
+
+  // Push to charts (angle + grip only)
+  if (!isNaN(angle)) { pushChart('angle', angle); mlState.angle = angle; }
+  if (!isNaN(fsr))   { mlState.fsr = fsr; }
+  if (!isNaN(grip))  { pushChart('grip',  grip);  mlState.grip  = grip;  }
+
+  // Run ML prediction on every new reading
+  runMLPrediction();
+
+  // Smart graph activation
+  if (phase) activateGraphs(phase);
+
+  // ── Trigger OLED inter-cycle gap once grip result is displayed ──────────
+  if (phase && phase.toUpperCase() === 'GRIP RESULT') {
+    startCycleGap();
+  }
+
+  // ── Sensor auto-stop is handled by selectSwelling() when patient picks level ──
+  // (swelling countdown timer removed — panel is always accessible)
+
+  // (Session record is saved in selectSwelling() once all data including swelling is known)
+}
+
+// ── Arduino Serial Line Parser ────────────────────────────────────────────
+// Reads the EXACT lines your ESP32 prints to Serial Monitor and maps them
+// to the processPacket() system used by the rest of the dashboard.
+//
+// Matches lines like:
+//   "=== Arthritis Monitoring System Ready ==="
+//   "STEP 1: Keep Hand Flat"
+//   "Bend Down"  /  "Bend Up"  /  "Left Deviation"  /  "Right Deviation"
+//   "ROM Value: 75.0 deg"
+//   "STEP 2: Stabilizing sensor (1 min baseline)"
+//   "Baseline Locked"
+//   "STEP 3: SQUEEZE NOW (10 sec)"
+//   "Grip Value: 42.3 N"
+//   "STEP 4:"  (swelling manual input)
+
+// Track current step and phase so we can emit sensible OLED updates
+const serialState = {
+  step: '',
+  phase: '',
+  instruction: '',
+  lastROM: null,
+  lastGrip: null,
+};
+
+function parseLine(line) {
+  const t = line.trim();
+  if (!t) return;
+
+  // ── Try JSON first (future-proof) ────────────────────────────────────
+  if (t.startsWith('{')) {
+    try { processPacket(JSON.parse(t)); return; } catch {}
+  }
+
+  // ── STEP headers ─────────────────────────────────────────────────────
+  if (/^=== Arthritis Monitoring System Ready ===/i.test(t)) {
+    serialState.step = 'STEP 1';
+    serialState.phase = 'Keep Hand Flat';
+    serialState.instruction = 'System ready — awaiting Step 1';
+    processPacket({ step: serialState.step, phase: serialState.phase,
+                    instruction: serialState.instruction });
+    setSerialStatus('ESP32 Ready', '#009944');
+    return;
+  }
+
+  if (/^STEP 1/i.test(t)) {
+    serialState.step = 'STEP 1';
+    serialState.phase = 'Keep Hand Flat';
+    serialState.instruction = 'Hold hand flat on surface';
+    processPacket({ step: 'STEP 1', phase: 'Keep Hand Flat',
+                    instruction: 'Hold hand flat on surface' });
+    return;
+  }
+
+  if (/^STEP 2/i.test(t)) {
+    serialState.step = 'STEP 2';
+    serialState.phase = 'Stabilizing Sensor';
+    serialState.instruction = 'Stabilizing FSR baseline (60 s)…';
+    processPacket({ step: 'STEP 2', phase: 'Stabilizing Sensor',
+                    instruction: 'Stabilizing FSR baseline (60 s)…' });
+    return;
+  }
+
+  if (/^STEP 3/i.test(t)) {
+    serialState.step = 'STEP 3';
+    serialState.phase = 'Squeeze Now';
+    serialState.instruction = 'Squeeze the sensor as hard as possible (10 s)';
+    processPacket({ step: 'STEP 3', phase: 'Squeeze Now',
+                    instruction: 'Squeeze the sensor as hard as possible (10 s)' });
+    return;
+  }
+
+  if (/^STEP 4/i.test(t)) {
+    serialState.step = 'STEP 4';
+    serialState.phase = 'Swelling Assessment';
+    serialState.instruction = 'Select your swelling level on the web page';
+    processPacket({ step: 'STEP 4', phase: 'Swelling Assessment',
+                    instruction: 'Select your swelling level on the web page below' });
+    return;
+  }
+
+  // ── ROM sub-phases ────────────────────────────────────────────────────
+  if (/^Bend Down/i.test(t)) {
+    serialState.phase = 'Bend Down';
+    processPacket({ step: serialState.step || 'STEP 1', phase: 'Bend Down',
+                    instruction: 'Bend fingers / wrist downward slowly' });
+    return;
+  }
+  if (/^Bend Up/i.test(t)) {
+    serialState.phase = 'Bend Up';
+    processPacket({ step: serialState.step || 'STEP 1', phase: 'Bend Up',
+                    instruction: 'Bend fingers / wrist upward slowly' });
+    return;
+  }
+  if (/^Left Deviation/i.test(t)) {
+    serialState.phase = 'Left Deviation';
+    processPacket({ step: serialState.step || 'STEP 1', phase: 'Left Deviation',
+                    instruction: 'Move hand to the left (radial deviation)' });
+    return;
+  }
+  if (/^Right Deviation/i.test(t)) {
+    serialState.phase = 'Right Deviation';
+    processPacket({ step: serialState.step || 'STEP 1', phase: 'Right Deviation',
+                    instruction: 'Move hand to the right (ulnar deviation)' });
+    return;
+  }
+
+  // ── ROM VALUE: "ROM Value: 75.0 deg" ─────────────────────────────────
+  const romMatch = t.match(/^ROM Value:\s*([\d.]+)\s*deg/i);
+  if (romMatch) {
+    const angle = parseFloat(romMatch[1]);
+    serialState.lastROM = angle;
+    // Classify ROM result
+    let result = '';
+    if      (angle >= 120) result = 'ROM: NORMAL';
+    else if (angle >= 60)  result = 'ROM: MILD';
+    else if (angle >= 30)  result = 'ROM: MODERATE';
+    else                   result = 'ROM: LIMITED';
+    processPacket({ step: 'STEP 1', phase: 'ROM Result',
+                    instruction: 'ROM measurement complete',
+                    angle: angle, result: result });
+    return;
+  }
+
+  // ── GRIP VALUE: "Grip Value: 42.3 N" ─────────────────────────────────
+  const gripMatch = t.match(/^Grip Value:\s*([\d.]+)\s*N/i);
+  if (gripMatch) {
+    const grip = parseFloat(gripMatch[1]);
+    serialState.lastGrip = grip;
+    // Classify grip result
+    let result = '';
+    if      (grip >= 100) result = 'GRIP: GOOD';
+    else if (grip >= 50)  result = 'GRIP: MILD';
+    else if (grip >= 20)  result = 'GRIP: MODERATE';
+    else                  result = 'GRIP: POOR';
+    processPacket({ step: 'STEP 3', phase: 'Grip Result',
+                    instruction: 'Grip test complete',
+                    grip: grip, result: result });
+    return;
+  }
+
+  // ── Baseline Locked ───────────────────────────────────────────────────
+  if (/^Baseline Locked/i.test(t)) {
+    processPacket({ step: 'STEP 2', phase: 'Baseline Locked',
+                    instruction: 'FSR baseline calibrated — ready for grip test' });
+    return;
+  }
+
+  // ── Swelling instructions ─────────────────────────────────────────────
+  if (/No \/ Mild \/ Moderate \/ Severe/i.test(t)) {
+    processPacket({ step: 'STEP 4', phase: 'Swelling Assessment',
+                    instruction: 'Choose swelling level on this web page' });
+    return;
+  }
+
+  // ── Fallback: just update OLED instruction with raw line ──────────────
+  // (catches any other informational prints without corrupting readings)
+  processPacket({ step: serialState.step, phase: serialState.phase,
+                  instruction: t.slice(0, 80) });
+}
+
+// ── Status helper ─────────────────────────────────────────────────────────
+function setSerialStatus(msg, color) {
+  const el = document.getElementById('serialStatus');
+  if (el) { el.textContent = msg; el.style.color = color || '#5a6a88'; }
+}
+
+// ── Web Serial Connection ─────────────────────────────────────────────────
+let serialPort      = null;
+let serialReader    = null;
+let serialActive    = false;
+let readingComplete = false;  // true once swelling is selected — stops further reads
+
+async function connectSerial() {
+  // ── Disconnect ───────────────────────────────────────────────────────────
+  if (serialActive) {
+    serialActive = false;
+    try { if (serialReader) { await serialReader.cancel(); serialReader = null; } } catch {}
+    try { if (serialPort)   { await serialPort.close();   serialPort   = null; } } catch {}
+    document.getElementById('btnConnect').textContent = '⛓ Start Monitoring';
+    setSerialStatus('Disconnected', '#cc4400');
+    return;
+  }
+
+  // ── Guard: port object still around but not active (after auto-stop) ─────
+  // This is what caused "port already open" — we must close it first
+  if (serialPort) {
+    try { await serialPort.close(); } catch {}
+    serialPort = null;
+  }
+  if (serialReader) {
+    try { await serialReader.cancel(); } catch {}
+    serialReader = null;
+  }
+
+  if (!('serial' in navigator)) {
+    alert('Web Serial API is not supported in this browser.\nPlease use Chrome or Edge (desktop).');
+    return;
+  }
+
+  // ── Connect ──────────────────────────────────────────────────────────────
+  try {
+    serialPort = await navigator.serial.requestPort();
+    await serialPort.open({ baudRate: 115200 });
+    serialActive    = true;
+    readingComplete = false;
+    document.getElementById('btnConnect').textContent = '⛓ Stop Monitoring';
+    setSerialStatus('Connected ● reading…', '#009944');
+
+    document.getElementById('oledPhase').textContent       = 'CONNECTED';
+    document.getElementById('oledInstruction').textContent = 'Receiving data from ESP32…';
+
+    const textDecoder = new TextDecoderStream();
+    serialPort.readable.pipeTo(textDecoder.writable);
+    const reader = textDecoder.readable.getReader();
+    serialReader = reader;
+
+    let lineBuffer = '';
+    while (serialActive) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      lineBuffer += value;
+      const lines = lineBuffer.split('\n');
+      lineBuffer  = lines.pop();
+      for (const ln of lines) {
+        if (!serialActive) break;          // stop processing if flagged off
+        parseLine(ln.replace(/\r/g, ''));
+      }
+    }
+  } catch (err) {
+    serialActive = false;
+    setSerialStatus('Error: ' + err.message, '#cc0000');
+    document.getElementById('btnConnect').textContent = '⛓ Start Monitoring';
+  }
+}
+
+// ── Clear everything ───────────────────────────────────────────────────────
+function clearAll() {
+  Object.keys(buffers).forEach(k => { buffers[k] = []; timeLabels[k] = []; });
+  Object.values(charts).forEach(c => {
+    c.data.labels = []; c.data.datasets[0].data = []; c.update();
+  });
+  ['valAngle','valGrip','gValAngle','gValGrip'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = '—';
+  });
+  document.getElementById('oledResult').style.display = 'none';
+
+  // Reset cycle gap timer if running
+  if (typeof cycleGapTimer !== 'undefined' && cycleGapTimer) {
+    clearInterval(cycleGapTimer); cycleGapTimer = null;
+  }
+  if (typeof cycleGapActive !== 'undefined') cycleGapActive = false;
+}
+
+// ── Demo Mode — full 4-step simulated flow ─────────────────────────────────
+const DEMO_SCRIPT = [
+  // ── STEP 1: KEEP HAND FLAT (10 packets × 1s = 10s) ──────────────────────
+  { step:'STEP 1', phase:'Keep Hand Flat', instruction:'Hold hand flat on surface', angle:2,  fsr:100, grip:0, distance:0, result:'' },
+  { step:'STEP 1', phase:'Keep Hand Flat', instruction:'Hold hand flat on surface', angle:2,  fsr:102, grip:0, distance:0, result:'' },
+  { step:'STEP 1', phase:'Keep Hand Flat', instruction:'Hold hand flat on surface', angle:3,  fsr:101, grip:0, distance:0, result:'' },
+  { step:'STEP 1', phase:'Keep Hand Flat', instruction:'Hold hand flat on surface', angle:2,  fsr:100, grip:0, distance:0, result:'' },
+  { step:'STEP 1', phase:'Keep Hand Flat', instruction:'Hold hand flat on surface', angle:3,  fsr:103, grip:0, distance:0, result:'' },
+  { step:'STEP 1', phase:'Keep Hand Flat', instruction:'Hold hand flat on surface', angle:2,  fsr:100, grip:0, distance:0, result:'' },
+  { step:'STEP 1', phase:'Keep Hand Flat', instruction:'Hold hand flat on surface', angle:3,  fsr:102, grip:0, distance:0, result:'' },
+  { step:'STEP 1', phase:'Keep Hand Flat', instruction:'Hold hand flat on surface', angle:2,  fsr:101, grip:0, distance:0, result:'' },
+  { step:'STEP 1', phase:'Keep Hand Flat', instruction:'Hold hand flat on surface', angle:2,  fsr:100, grip:0, distance:0, result:'' },
+  { step:'STEP 1', phase:'Keep Hand Flat', instruction:'Hold hand flat on surface', angle:3,  fsr:100, grip:0, distance:0, result:'' },
+  // ── STEP 1: BEND DOWN (10 packets) ──────────────────────────────────────
+  { step:'STEP 1', phase:'Bend Down', instruction:'Bend fingers down slowly', angle:8,  fsr:108, grip:0, distance:0, result:'' },
+  { step:'STEP 1', phase:'Bend Down', instruction:'Bend fingers down slowly', angle:16, fsr:110, grip:0, distance:0, result:'' },
+  { step:'STEP 1', phase:'Bend Down', instruction:'Bend fingers down slowly', angle:24, fsr:113, grip:0, distance:0, result:'' },
+  { step:'STEP 1', phase:'Bend Down', instruction:'Bend fingers down slowly', angle:32, fsr:114, grip:0, distance:0, result:'' },
+  { step:'STEP 1', phase:'Bend Down', instruction:'Bend fingers down slowly', angle:42, fsr:115, grip:0, distance:0, result:'' },
+  { step:'STEP 1', phase:'Bend Down', instruction:'Bend fingers down slowly', angle:52, fsr:116, grip:0, distance:0, result:'' },
+  { step:'STEP 1', phase:'Bend Down', instruction:'Bend fingers down slowly', angle:60, fsr:118, grip:0, distance:0, result:'' },
+  { step:'STEP 1', phase:'Bend Down', instruction:'Bend fingers down slowly', angle:68, fsr:119, grip:0, distance:0, result:'' },
+  { step:'STEP 1', phase:'Bend Down', instruction:'Bend fingers down slowly', angle:73, fsr:120, grip:0, distance:0, result:'' },
+  { step:'STEP 1', phase:'Bend Down', instruction:'Bend fingers down slowly', angle:75, fsr:120, grip:0, distance:0, result:'' },
+  // ── STEP 1: BEND UP (10 packets) ────────────────────────────────────────
+  { step:'STEP 1', phase:'Bend Up', instruction:'Bend fingers upward',  angle:68, fsr:115, grip:0, distance:0, result:'' },
+  { step:'STEP 1', phase:'Bend Up', instruction:'Bend fingers upward',  angle:58, fsr:112, grip:0, distance:0, result:'' },
+  { step:'STEP 1', phase:'Bend Up', instruction:'Bend fingers upward',  angle:48, fsr:110, grip:0, distance:0, result:'' },
+  { step:'STEP 1', phase:'Bend Up', instruction:'Bend fingers upward',  angle:38, fsr:109, grip:0, distance:0, result:'' },
+  { step:'STEP 1', phase:'Bend Up', instruction:'Bend fingers upward',  angle:30, fsr:108, grip:0, distance:0, result:'' },
+  { step:'STEP 1', phase:'Bend Up', instruction:'Bend fingers upward',  angle:22, fsr:107, grip:0, distance:0, result:'' },
+  { step:'STEP 1', phase:'Bend Up', instruction:'Bend fingers upward',  angle:14, fsr:106, grip:0, distance:0, result:'' },
+  { step:'STEP 1', phase:'Bend Up', instruction:'Bend fingers upward',  angle:8,  fsr:105, grip:0, distance:0, result:'' },
+  { step:'STEP 1', phase:'Bend Up', instruction:'Bend fingers upward',  angle:4,  fsr:105, grip:0, distance:0, result:'' },
+  { step:'STEP 1', phase:'Bend Up', instruction:'Bend fingers upward',  angle:2,  fsr:104, grip:0, distance:0, result:'' },
+  // ── STEP 1: LEFT DEVIATION (10 packets) ─────────────────────────────────
+  { step:'STEP 1', phase:'Left Deviation', instruction:'Move hand to the left', angle:5,  fsr:104, grip:0, distance:0, result:'' },
+  { step:'STEP 1', phase:'Left Deviation', instruction:'Move hand to the left', angle:10, fsr:105, grip:0, distance:0, result:'' },
+  { step:'STEP 1', phase:'Left Deviation', instruction:'Move hand to the left', angle:15, fsr:106, grip:0, distance:0, result:'' },
+  { step:'STEP 1', phase:'Left Deviation', instruction:'Move hand to the left', angle:18, fsr:106, grip:0, distance:0, result:'' },
+  { step:'STEP 1', phase:'Left Deviation', instruction:'Move hand to the left', angle:20, fsr:107, grip:0, distance:0, result:'' },
+  { step:'STEP 1', phase:'Left Deviation', instruction:'Move hand to the left', angle:22, fsr:107, grip:0, distance:0, result:'' },
+  { step:'STEP 1', phase:'Left Deviation', instruction:'Move hand to the left', angle:24, fsr:107, grip:0, distance:0, result:'' },
+  { step:'STEP 1', phase:'Left Deviation', instruction:'Move hand to the left', angle:25, fsr:107, grip:0, distance:0, result:'' },
+  { step:'STEP 1', phase:'Left Deviation', instruction:'Move hand to the left', angle:24, fsr:106, grip:0, distance:0, result:'' },
+  { step:'STEP 1', phase:'Left Deviation', instruction:'Move hand to the left', angle:22, fsr:106, grip:0, distance:0, result:'' },
+  // ── STEP 1: RIGHT DEVIATION (10 packets) ────────────────────────────────
+  { step:'STEP 1', phase:'Right Deviation', instruction:'Move hand to the right', angle:18, fsr:105, grip:0, distance:0, result:'' },
+  { step:'STEP 1', phase:'Right Deviation', instruction:'Move hand to the right', angle:22, fsr:105, grip:0, distance:0, result:'' },
+  { step:'STEP 1', phase:'Right Deviation', instruction:'Move hand to the right', angle:26, fsr:104, grip:0, distance:0, result:'' },
+  { step:'STEP 1', phase:'Right Deviation', instruction:'Move hand to the right', angle:28, fsr:104, grip:0, distance:0, result:'' },
+  { step:'STEP 1', phase:'Right Deviation', instruction:'Move hand to the right', angle:30, fsr:104, grip:0, distance:0, result:'' },
+  { step:'STEP 1', phase:'Right Deviation', instruction:'Move hand to the right', angle:30, fsr:103, grip:0, distance:0, result:'' },
+  { step:'STEP 1', phase:'Right Deviation', instruction:'Move hand to the right', angle:29, fsr:103, grip:0, distance:0, result:'' },
+  { step:'STEP 1', phase:'Right Deviation', instruction:'Move hand to the right', angle:28, fsr:103, grip:0, distance:0, result:'' },
+  { step:'STEP 1', phase:'Right Deviation', instruction:'Move hand to the right', angle:25, fsr:103, grip:0, distance:0, result:'' },
+  { step:'STEP 1', phase:'Right Deviation', instruction:'Move hand to the right', angle:22, fsr:103, grip:0, distance:0, result:'' },
+  // ── STEP 1: ROM RESULT (5 packets hold) ─────────────────────────────────
+  { step:'STEP 1', phase:'ROM Result', instruction:'Calculating ROM Score...', angle:22, fsr:100, grip:0, distance:0, result:'' },
+  { step:'STEP 1', phase:'ROM Result', instruction:'Calculating ROM Score...', angle:22, fsr:100, grip:0, distance:0, result:'' },
+  { step:'STEP 1', phase:'ROM Result', instruction:'Calculating ROM Score...', angle:22, fsr:100, grip:0, distance:0, result:'' },
+  { step:'STEP 1', phase:'ROM Result', instruction:'ROM complete!',            angle:22, fsr:100, grip:0, distance:0, result:'ROM: MILD LIMITATION' },
+  { step:'STEP 1', phase:'ROM Result', instruction:'ROM complete!',            angle:22, fsr:100, grip:0, distance:0, result:'ROM: MILD LIMITATION' },
+  // ── STEP 2: STABILIZING SENSOR (10 packets) ─────────────────────────────
+  { step:'STEP 2', phase:'Stabilizing Sensor', instruction:'Do not press sensor — stabilizing', angle:0, fsr:198, grip:0, distance:0, result:'' },
+  { step:'STEP 2', phase:'Stabilizing Sensor', instruction:'Do not press sensor — stabilizing', angle:0, fsr:200, grip:0, distance:0, result:'' },
+  { step:'STEP 2', phase:'Stabilizing Sensor', instruction:'Do not press sensor — stabilizing', angle:0, fsr:201, grip:0, distance:0, result:'' },
+  { step:'STEP 2', phase:'Stabilizing Sensor', instruction:'Do not press sensor — stabilizing', angle:0, fsr:202, grip:0, distance:0, result:'' },
+  { step:'STEP 2', phase:'Stabilizing Sensor', instruction:'Do not press sensor — stabilizing', angle:0, fsr:202, grip:0, distance:0, result:'' },
+  { step:'STEP 2', phase:'Stabilizing Sensor', instruction:'Do not press sensor — stabilizing', angle:0, fsr:203, grip:0, distance:0, result:'' },
+  { step:'STEP 2', phase:'Stabilizing Sensor', instruction:'Do not press sensor — stabilizing', angle:0, fsr:203, grip:0, distance:0, result:'' },
+  { step:'STEP 2', phase:'Stabilizing Sensor', instruction:'Do not press sensor — stabilizing', angle:0, fsr:204, grip:0, distance:0, result:'' },
+  { step:'STEP 2', phase:'Stabilizing Sensor', instruction:'Do not press sensor — stabilizing', angle:0, fsr:204, grip:0, distance:0, result:'' },
+  { step:'STEP 2', phase:'Stabilizing Sensor', instruction:'Do not press sensor — stabilizing', angle:0, fsr:205, grip:0, distance:0, result:'' },
+  // ── STEP 2: BASELINE COLLECTION (10 packets) ────────────────────────────
+  { step:'STEP 2', phase:'Baseline Collection', instruction:'Keep hand still for 2 minutes', angle:0, fsr:207, grip:0, distance:0, result:'' },
+  { step:'STEP 2', phase:'Baseline Collection', instruction:'Keep hand still for 2 minutes', angle:0, fsr:208, grip:0, distance:0, result:'' },
+  { step:'STEP 2', phase:'Baseline Collection', instruction:'Keep hand still for 2 minutes', angle:0, fsr:209, grip:0, distance:0, result:'' },
+  { step:'STEP 2', phase:'Baseline Collection', instruction:'Keep hand still for 2 minutes', angle:0, fsr:210, grip:0, distance:0, result:'' },
+  { step:'STEP 2', phase:'Baseline Collection', instruction:'Keep hand still for 2 minutes', angle:0, fsr:210, grip:0, distance:0, result:'' },
+  { step:'STEP 2', phase:'Baseline Collection', instruction:'Keep hand still for 2 minutes', angle:0, fsr:211, grip:0, distance:0, result:'' },
+  { step:'STEP 2', phase:'Baseline Collection', instruction:'Keep hand still for 2 minutes', angle:0, fsr:210, grip:0, distance:0, result:'' },
+  { step:'STEP 2', phase:'Baseline Collection', instruction:'Keep hand still for 2 minutes', angle:0, fsr:209, grip:0, distance:0, result:'' },
+  { step:'STEP 2', phase:'Baseline Collection', instruction:'Keep hand still for 2 minutes', angle:0, fsr:210, grip:0, distance:0, result:'' },
+  { step:'STEP 2', phase:'Baseline Collection', instruction:'Keep hand still for 2 minutes', angle:0, fsr:210, grip:0, distance:0, result:'' },
+  // ── STEP 2: BASELINE LOCKED ──────────────────────────────────────────────
+  { step:'STEP 2', phase:'Baseline Locked', instruction:'Baseline saved successfully', angle:0, fsr:210, grip:0, distance:0, result:'BASELINE: 210' },
+  { step:'STEP 2', phase:'Baseline Locked', instruction:'Baseline saved successfully', angle:0, fsr:210, grip:0, distance:0, result:'BASELINE: 210' },
+  { step:'STEP 2', phase:'Baseline Locked', instruction:'Baseline saved successfully', angle:0, fsr:210, grip:0, distance:0, result:'BASELINE: 210' },
+  // ── STEP 3: SQUEEZE NOW (10 packets) ────────────────────────────────────
+  { step:'STEP 3', phase:'SQUEEZE NOW', instruction:'Squeeze hard — 10 seconds!', angle:0, fsr:300,  grip:8,  distance:0, result:'' },
+  { step:'STEP 3', phase:'SQUEEZE NOW', instruction:'Squeeze hard — 10 seconds!', angle:0, fsr:500,  grip:20, distance:0, result:'' },
+  { step:'STEP 3', phase:'SQUEEZE NOW', instruction:'Squeeze hard — 10 seconds!', angle:0, fsr:700,  grip:35, distance:0, result:'' },
+  { step:'STEP 3', phase:'SQUEEZE NOW', instruction:'Squeeze hard — 10 seconds!', angle:0, fsr:900,  grip:52, distance:0, result:'' },
+  { step:'STEP 3', phase:'SQUEEZE NOW', instruction:'Squeeze hard — 10 seconds!', angle:0, fsr:1050, grip:65, distance:0, result:'' },
+  { step:'STEP 3', phase:'SQUEEZE NOW', instruction:'Squeeze hard — 10 seconds!', angle:0, fsr:1150, grip:75, distance:0, result:'' },
+  { step:'STEP 3', phase:'SQUEEZE NOW', instruction:'Squeeze hard — 10 seconds!', angle:0, fsr:1200, grip:82, distance:0, result:'' },
+  { step:'STEP 3', phase:'SQUEEZE NOW', instruction:'Squeeze hard — 10 seconds!', angle:0, fsr:1180, grip:80, distance:0, result:'' },
+  { step:'STEP 3', phase:'SQUEEZE NOW', instruction:'Squeeze hard — 10 seconds!', angle:0, fsr:1100, grip:78, distance:0, result:'' },
+  { step:'STEP 3', phase:'SQUEEZE NOW', instruction:'Squeeze hard — 10 seconds!', angle:0, fsr:1050, grip:75, distance:0, result:'' },
+  // ── STEP 3: CALCULATING GRIP (5 packets) ────────────────────────────────
+  { step:'STEP 3', phase:'Calculating Grip', instruction:'Processing grip data...', angle:0, fsr:900, grip:73, distance:0, result:'' },
+  { step:'STEP 3', phase:'Calculating Grip', instruction:'Processing grip data...', angle:0, fsr:850, grip:72, distance:0, result:'' },
+  { step:'STEP 3', phase:'Calculating Grip', instruction:'Processing grip data...', angle:0, fsr:800, grip:70, distance:0, result:'' },
+  { step:'STEP 3', phase:'Calculating Grip', instruction:'Processing grip data...', angle:0, fsr:750, grip:68, distance:0, result:'' },
+  { step:'STEP 3', phase:'Calculating Grip', instruction:'Processing grip data...', angle:0, fsr:700, grip:66, distance:0, result:'' },
+  // ── STEP 3: GRIP RESULT ──────────────────────────────────────────────────
+  { step:'STEP 3', phase:'Grip Result', instruction:'Grip assessment complete', angle:0, fsr:700, grip:78, distance:0, result:'GRIP: MODERATE WEAKNESS' },
+  { step:'STEP 3', phase:'Grip Result', instruction:'Grip assessment complete', angle:0, fsr:700, grip:78, distance:0, result:'GRIP: MODERATE WEAKNESS' },
+  { step:'STEP 3', phase:'Grip Result', instruction:'Grip assessment complete', angle:0, fsr:700, grip:78, distance:0, result:'GRIP: MODERATE WEAKNESS' },
+  // ── STEP 4: HEALTHY JOINT (10 packets) ──────────────────────────────────
+  { step:'STEP 4', phase:'Healthy Joint', instruction:'Place sensor on healthy finger', angle:0, fsr:0, grip:0, distance:17, result:'' },
+  { step:'STEP 4', phase:'Healthy Joint', instruction:'Place sensor on healthy finger', angle:0, fsr:0, grip:0, distance:18, result:'' },
+  { step:'STEP 4', phase:'Healthy Joint', instruction:'Place sensor on healthy finger', angle:0, fsr:0, grip:0, distance:18, result:'' },
+  { step:'STEP 4', phase:'Healthy Joint', instruction:'Place sensor on healthy finger', angle:0, fsr:0, grip:0, distance:18, result:'' },
+  { step:'STEP 4', phase:'Healthy Joint', instruction:'Place sensor on healthy finger', angle:0, fsr:0, grip:0, distance:17, result:'' },
+  { step:'STEP 4', phase:'Healthy Joint', instruction:'Place sensor on healthy finger', angle:0, fsr:0, grip:0, distance:18, result:'' },
+  { step:'STEP 4', phase:'Healthy Joint', instruction:'Place sensor on healthy finger', angle:0, fsr:0, grip:0, distance:18, result:'' },
+  { step:'STEP 4', phase:'Healthy Joint', instruction:'Place sensor on healthy finger', angle:0, fsr:0, grip:0, distance:18, result:'' },
+  { step:'STEP 4', phase:'Healthy Joint', instruction:'Place sensor on healthy finger', angle:0, fsr:0, grip:0, distance:18, result:'' },
+  { step:'STEP 4', phase:'Healthy Joint', instruction:'Place sensor on healthy finger', angle:0, fsr:0, grip:0, distance:18, result:'' },
+  // ── STEP 4: TEST JOINT (10 packets) ─────────────────────────────────────
+  { step:'STEP 4', phase:'Test Joint', instruction:'Now place on affected joint', angle:0, fsr:0, grip:0, distance:20, result:'' },
+  { step:'STEP 4', phase:'Test Joint', instruction:'Now place on affected joint', angle:0, fsr:0, grip:0, distance:22, result:'' },
+  { step:'STEP 4', phase:'Test Joint', instruction:'Now place on affected joint', angle:0, fsr:0, grip:0, distance:23, result:'' },
+  { step:'STEP 4', phase:'Test Joint', instruction:'Now place on affected joint', angle:0, fsr:0, grip:0, distance:24, result:'' },
+  { step:'STEP 4', phase:'Test Joint', instruction:'Now place on affected joint', angle:0, fsr:0, grip:0, distance:24, result:'' },
+  { step:'STEP 4', phase:'Test Joint', instruction:'Now place on affected joint', angle:0, fsr:0, grip:0, distance:25, result:'' },
+  { step:'STEP 4', phase:'Test Joint', instruction:'Now place on affected joint', angle:0, fsr:0, grip:0, distance:25, result:'' },
+  { step:'STEP 4', phase:'Test Joint', instruction:'Now place on affected joint', angle:0, fsr:0, grip:0, distance:24, result:'' },
+  { step:'STEP 4', phase:'Test Joint', instruction:'Now place on affected joint', angle:0, fsr:0, grip:0, distance:25, result:'' },
+  { step:'STEP 4', phase:'Test Joint', instruction:'Now place on affected joint', angle:0, fsr:0, grip:0, distance:25, result:'' },
+  // ── STEP 4: SWELLING RESULT ──────────────────────────────────────────────
+  { step:'STEP 4', phase:'Swelling Result', instruction:'Comparing healthy vs test joint', angle:0, fsr:0, grip:0, distance:25, result:'SWELLING: MILD' },
+  { step:'STEP 4', phase:'Swelling Result', instruction:'Comparing healthy vs test joint', angle:0, fsr:0, grip:0, distance:25, result:'SWELLING: MILD' },
+  { step:'STEP 4', phase:'Swelling Result', instruction:'Test complete!',                   angle:0, fsr:0, grip:0, distance:25, result:'SWELLING: MILD' },
+];
+
+let demoTimer = null;
+let demoIndex = 0;
+
+function injectDemo() {
+  if (demoTimer) {
+    clearInterval(demoTimer); demoTimer = null;
+    return;
+  }
+  demoIndex = 0;
+  clearAll();
+  demoTimer = setInterval(() => {
+    if (demoIndex >= DEMO_SCRIPT.length) {
+      clearInterval(demoTimer); demoTimer = null;
+      return;
+    }
+    const packet = DEMO_SCRIPT[demoIndex++];
+    processPacket(packet);
+  }, 1000);
+}
+
+// ── Patient Profile ────────────────────────────────────────────────────────
+const profileData = {
+  name: '', age: '', gender: '', email: '', dob: '', phone: '', emergency: '',
+  memberSince: '', totalReadings: 0, daysActive: 0, severity: '', lastActiveDay: ''
+};
+
+(function loadProfile() {
+  try {
+    const saved = localStorage.getItem('arthritis_profile');
+    if (saved) Object.assign(profileData, JSON.parse(saved));
+    renderProfile();
+  } catch(e) {}
+})();
+
+function saveProfile() {
+  try { localStorage.setItem('arthritis_profile', JSON.stringify(profileData)); } catch(e) {}
+}
+
+function renderProfile() {
+  const initials = profileData.name
+    ? profileData.name.trim().split(' ').map(w => w[0]).join('').toUpperCase().slice(0,2)
+    : '';
+  const avatarEl = document.getElementById('profileAvatar');
+  if (initials) {
+    avatarEl.textContent = initials;
+    avatarEl.style.fontSize = '22px';
+  } else {
+    avatarEl.innerHTML = '&#128100;';
+    avatarEl.style.fontSize = '26px';
+  }
+  document.getElementById('profileDisplayName').textContent = profileData.name || 'Patient';
+  document.getElementById('profileMemberSince').innerHTML   = profileData.memberSince
+    ? 'Member since ' + profileData.memberSince : 'Member since —';
+
+  function setField(dispId, val) {
+    const el = document.getElementById(dispId);
+    if (val) { el.textContent = val; el.classList.remove('not-set'); }
+    else      { el.textContent = 'Not set'; el.classList.add('not-set'); }
+  }
+  setField('dispName',      profileData.name);
+  setField('dispAge',       profileData.age ? profileData.age + ' years' : '');
+  setField('dispGender',    profileData.gender);
+  setField('dispEmail',     profileData.email);
+  setField('dispDob',       profileData.dob);
+  setField('dispPhone',     profileData.phone);
+  setField('dispEmergency', profileData.emergency);
+
+  document.getElementById('statReadings').textContent = profileData.totalReadings || 0;
+  document.getElementById('statDays').textContent     = profileData.daysActive    || 0;
+  document.getElementById('statSeverity').textContent = profileData.severity      || '—';
+}
+
+function toggleEditProfile() {
+  const section = document.getElementById('profileSection');
+  const isEditing = section.classList.contains('editing');
+  if (isEditing) {
+    profileData.name      = document.getElementById('inpName').value.trim();
+    profileData.age       = document.getElementById('inpAge').value.trim();
+    profileData.gender    = document.getElementById('inpGender').value;
+    profileData.email     = document.getElementById('inpEmail').value.trim();
+    profileData.dob       = document.getElementById('inpDob').value;
+    profileData.phone     = document.getElementById('inpPhone').value.trim();
+    profileData.emergency = document.getElementById('inpEmergency').value.trim();
+    if (profileData.name && !profileData.memberSince) {
+      const now = new Date();
+      profileData.memberSince = now.toLocaleString('default', { month: 'long' }) + ' ' + now.getFullYear();
+    }
+    saveProfile();
+    renderProfile();
+    section.classList.remove('editing');
+    document.querySelector('.profile-edit-btn').innerHTML = '&#9998; Edit Profile';
+  } else {
+    document.getElementById('inpName').value      = profileData.name;
+    document.getElementById('inpAge').value       = profileData.age;
+    document.getElementById('inpGender').value    = profileData.gender || '';
+    document.getElementById('inpEmail').value     = profileData.email;
+    document.getElementById('inpDob').value       = profileData.dob;
+    document.getElementById('inpPhone').value     = profileData.phone;
+    document.getElementById('inpEmergency').value = profileData.emergency;
+    section.classList.add('editing');
+    document.querySelector('.profile-edit-btn').innerHTML = '&#10003; Save Profile';
+    document.getElementById('inpName').focus();
+  }
+}
+
+function updateProfileStats(result) {
+  // NOTE: totalReadings is intentionally NOT incremented here.
+  // It is incremented exactly once per completed session inside addSessionRecord().
+  // This function only updates the live severity display from intermediate results.
+  if (!result) return;
+  const r = result.toUpperCase();
+  if      (r.includes('SEVERE'))                              profileData.severity = 'Severe';
+  else if (r.includes('MODERATE'))                            profileData.severity = 'Moderate';
+  else if (r.includes('MILD'))                                profileData.severity = 'Mild';
+  else if (r.includes('NORMAL') || r.includes('FUNCTIONAL')) profileData.severity = 'Normal';
+  const today = new Date().toDateString();
+  if (profileData.lastActiveDay !== today) {
+    profileData.lastActiveDay = today;
+    profileData.daysActive = (profileData.daysActive || 0) + 1;
+  }
+  saveProfile();
+  renderProfile();
+}
+
+
+// ── Time Filter ────────────────────────────────────────────────────────────
+// Full history buffers (never trimmed — used for filtering)
+const fullBuffers = { angle: [], grip: [] };
+const fullTimeLabels = { angle: [], grip: [] };
+let currentFilter = 'all';
+
+function setTimeFilter(filter, btn) {
+  currentFilter = filter;
+  document.querySelectorAll('.tft-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  refreshChartsForFilter();
+}
+
+function refreshChartsForFilter() {
+  const now = Date.now();
+  const cutoffs = { all: 0, week: now - 7*24*3600*1000, day: now - 24*3600*1000 };
+  const cutoff = cutoffs[currentFilter];
+
+  ['angle','grip'].forEach(key => {
+    const chart = charts[key];
+    const fBuf  = fullBuffers[key];
+    const fTime = fullTimeLabels[key];
+
+    let filteredVals, filteredLabels;
+    if (currentFilter === 'all') {
+      filteredVals   = [...fBuf];
+      // Show reading numbers R1, R2, R3… so progression is immediately visible
+      filteredLabels = fBuf.map((_, i) => 'R' + (i + 1));
+    } else {
+      filteredVals   = [];
+      filteredLabels = [];
+      fBuf.forEach((v, i) => {
+        if (fullTimestamps[key][i] >= cutoff) {
+          filteredVals.push(v);
+          filteredLabels.push(fTime[i]);
+        }
+      });
+    }
+    chart.data.labels           = filteredLabels;
+    chart.data.datasets[0].data = filteredVals;
+    chart.update('none');
+  });
+}
+
+// Full timestamp store (epoch ms) for filter math
+const fullTimestamps = { angle: [], grip: [] };
+
+// Override pushChart to also store in full buffers
+const _origPushChart = pushChart;
+// Redefine pushChart: records into fullBuffers and shows ALL readings for current patient
+function pushChart(key, value) {
+  const chart = charts[key];
+  const buf   = buffers[key];
+  const tBuf  = timeLabels[key];
+  const label = nowLabel();
+  const ts    = Date.now();
+
+  // rolling display buffer (kept for compatibility)
+  buf.push(value);
+  tBuf.push(label);
+  if (buf.length > MAX_POINTS) { buf.shift(); tBuf.shift(); }
+
+  // full history — accumulates ALL readings for this patient (no cap)
+  fullBuffers[key].push(value);
+  fullTimeLabels[key].push(label);
+  fullTimestamps[key].push(ts);
+
+  // Use reading numbers (R1, R2, R3…) on X-axis so trend/progression is clear
+  const readingLabels = fullBuffers[key].map((_, i) => 'R' + (i + 1));
+
+  if (currentFilter === 'all') {
+    chart.data.labels           = readingLabels;
+    chart.data.datasets[0].data = [...fullBuffers[key]];
+  } else {
+    refreshChartsForFilter();
+    return;
+  }
+  chart.update('none');
+}
+
+// ── [NEW] Swelling Level State ─────────────────────────────────────────────
+let swellingLevel = null;  // 0=none, 1=mild, 2=moderate, 3=severe
+
+function selectSwelling(level, el) {
+  swellingLevel = level;
+  document.querySelectorAll('.swelling-option').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById('swellingWarning').style.display = 'none';
+  // Auto-trigger ML + exercise update
+  runMLPrediction();
+
+  // ── Stop sensor readings now that patient has made their swelling selection ──
+  if (serialActive) {
+    serialActive    = false;
+    readingComplete = true;
+    (async () => {
+      try { if (serialReader) { await serialReader.cancel(); serialReader = null; } } catch {}
+      try { if (serialPort)   { await serialPort.close();   serialPort   = null; } } catch {}
+    })();
+    document.getElementById('btnConnect').textContent = '⛓ Start Monitoring';
+    setSerialStatus('Reading complete — swelling recorded', '#009944');
+    document.getElementById('oledInstruction').textContent =
+      'Test complete ✓  Press "Refresh Display" to start a new session.';
+    // Mark all pips done
+    [1,2,3,4].forEach(i => {
+      const pip = document.getElementById('pip' + i);
+      if (pip) { pip.classList.add('done'); pip.classList.remove('current'); }
+    });
+  }
+
+  // Save session record with swelling now set
+  const a = mlState.angle;
+  const g = mlState.grip;
+  const predLabel = document.getElementById('mlPredValue').textContent || '—';
+  const confLabel = document.getElementById('mlConfLabel').textContent || '—';
+  const confNum   = parseInt(confLabel) || 0;
+  addSessionRecord(a, g, level, predLabel, confNum);
+}
+
+// ── OLED Inter-Cycle Gap ───────────────────────────────────────────────────
+// After grip strength is calculated and displayed, the OLED shows a
+// 35-second countdown gap before the system begins the next monitoring cycle.
+const CYCLE_GAP_SEC = 35;
+let cycleGapTimer  = null;
+let cycleGapActive = false;
+
+function startCycleGap() {
+  if (cycleGapActive) return;   // prevent double-start
+  cycleGapActive = true;
+  let remaining = CYCLE_GAP_SEC;
+
+  const phaseEl = document.getElementById('oledPhase');
+  const instrEl = document.getElementById('oledInstruction');
+  const stepEl  = document.getElementById('oledStep');
+
+  function tick() {
+    if (phaseEl) phaseEl.textContent      = 'PLEASE WAIT';
+    if (stepEl)  stepEl.textContent       = 'CYCLE GAP';
+    if (instrEl) instrEl.textContent      =
+      'Next cycle starts in ' + remaining + ' second' + (remaining !== 1 ? 's' : '') + '…';
+
+    if (remaining <= 0) {
+      clearInterval(cycleGapTimer);
+      cycleGapTimer  = null;
+      cycleGapActive = false;
+      // Signal ready for next cycle
+      if (phaseEl) phaseEl.textContent = 'READY';
+      if (stepEl)  stepEl.textContent  = 'NEW CYCLE';
+      if (instrEl) instrEl.textContent = 'Starting next monitoring cycle — hold hand flat.';
+      return;
+    }
+    remaining--;
+  }
+
+  tick();
+  cycleGapTimer = setInterval(tick, 1000);
+}
+
+// ── ML Prediction (Rule-based Random Forest simulation) ───────────────────
+// Inputs: Angle, Grip, Swelling Log  (Distance is display-only — NOT used in prediction)
+const mlState = { angle: null, fsr: null, grip: null };
+
+// Simulated Random Forest — rules: angle, grip, swellingLevel only
+function predictSeverity(angle, grip, swelling) {
+  if (swelling === 3 || grip < 30 || angle < 20) {
+    return { label: 'Severe',   cls: 'sev-severe',   confidence: Math.round(90 + Math.random() * 10) };
+  } else if (swelling === 2 || grip < 60) {
+    return { label: 'Moderate', cls: 'sev-moderate', confidence: Math.round(75 + Math.random() * 15) };
+  } else if (swelling === 1 || grip < 100) {
+    return { label: 'Mild',     cls: 'sev-mild',     confidence: Math.round(60 + Math.random() * 15) };
+  } else {
+    return { label: 'Normal',   cls: 'sev-normal',   confidence: Math.round(80 + Math.random() * 15) };
+  }
+}
+
+function runMLPrediction() {
+  const a = mlState.angle;
+  const g = mlState.grip;
+
+  // Need at least one sensor reading
+  if (a === null && g === null) return;
+
+  const angle    = a !== null ? a   : 90;
+  const grip     = g !== null ? g   : 200;
+  const swelling = swellingLevel !== null ? swellingLevel : 0;
+
+  const { label, cls, confidence } = predictSeverity(angle, grip, swelling);
+
+  // Update ML panel
+  const predEl = document.getElementById('mlPredValue');
+  predEl.textContent = label;
+  predEl.className   = 'ml-pred-value ' + cls;
+
+  document.getElementById('mlSevLevel').textContent  = label;
+  document.getElementById('mlConfLabel').textContent = confidence + '%';
+  document.getElementById('mlConfBar').style.width   = confidence + '%';
+
+  const barColors = { 'sev-normal':'#009944', 'sev-mild':'#0055dd', 'sev-moderate':'#dd7700', 'sev-severe':'#cc0000' };
+  document.getElementById('mlConfBar').style.background = barColors[cls];
+
+  const now = new Date();
+  document.getElementById('mlLastUpdated').textContent =
+    now.toLocaleDateString('en-GB') + ' ' + now.toLocaleTimeString([], { hour:'2-digit', minute:'2-digit', second:'2-digit' });
+
+  // Update profile severity
+  profileData.severity = label;
+  document.getElementById('statSeverity').textContent = label;
+  const sevEl = document.getElementById('statSeverity');
+  const sevColors = { Normal:'#009944', Mild:'#0055dd', Moderate:'#dd7700', Severe:'#cc0000' };
+  sevEl.style.color = sevColors[label] || '#0a1f44';
+
+  // [NEW] Update exercise recommendations
+  updateExercises(label);
+
+  // ── Log this reading to the session table (only on final result phases) ──────
+  // This is triggered from processPacket when a result phase is complete
+}
+
+// ── [NEW] Exercise Recommendation System ──────────────────────────────────
+// ── [UPDATED] All-exercises definitions — always shown, highlighted by severity ──
+const ALL_EXERCISES = [
+  {
+    key:  'flexion',
+    name: 'Flexion',
+    file: 'flexion.html',
+    desc: 'Bend wrist downward slowly, hold 1 s, return. Improves flexion ROM.',
+    reasons: {
+      Normal:   'Maintains full wrist flexion range and joint lubrication.',
+      Mild:     'Gently restores flexion range lost due to mild stiffness.',
+      Moderate: 'Controlled flexion reduces stiffness without stressing the joint.',
+      Severe:   'Rest joint — light passive movements only if pain-free.',
+    }
+  },
+  {
+    key:  'extension',
+    name: 'Extension',
+    file: 'extension.html',
+    desc: 'Bend wrist upward slowly, hold 1 s, return. Improves extension ROM.',
+    reasons: {
+      Normal:   'Keeps extension range optimal and strengthens supporting tendons.',
+      Mild:     'Slow extension counters mild stiffness from arthritis.',
+      Moderate: 'Slow, controlled extension maintains joint mobility.',
+      Severe:   'Avoid extension under pain — consult physiotherapist.',
+    }
+  },
+  {
+    key:  'deviation',
+    name: 'Deviation',
+    file: 'deviation.html',
+    desc: 'Tilt wrist toward thumb and pinky alternately. Improves lateral mobility.',
+    reasons: {
+      Normal:   'Maintains full lateral wrist range.',
+      Mild:     'Radial and ulnar deviation improves lateral wrist mobility.',
+      Moderate: 'Perform gently; stop if pain increases.',
+      Severe:   'Avoid until inflammation reduces.',
+    }
+  },
+  {
+    key:  'grip',
+    name: 'Grip Improvement',
+    file: 'grip.html',
+    desc: 'Open and close hand slowly (1 rep = open → close → open).',
+    reasons: {
+      Normal:   'Builds grip endurance and maintains hand strength.',
+      Mild:     'Gentle grip training slows strength loss.',
+      Moderate: 'Open-close grip exercises rebuild hand strength safely.',
+      Severe:   'Gentle grip exercise maintains minimum hand function without straining the wrist.',
+    }
+  },
+];
+
+// Which exercises are RECOMMENDED per severity
+const REHAB_HIGHLIGHTS = {
+  Normal:   ['flexion', 'extension'],
+  Mild:     ['flexion', 'extension', 'deviation'],
+  Moderate: ['flexion', 'extension', 'grip'],
+  Severe:   ['grip'],
+};
+
+// Render all 4 cards, highlight recommended ones
+function renderAllExercises(severity) {
+  const highlighted = REHAB_HIGHLIGHTS[severity] || REHAB_HIGHLIGHTS['Normal'];
+  const exEl = document.getElementById('rehabExercises');
+
+  exEl.innerHTML = ALL_EXERCISES.map(ex => {
+    const isRec   = highlighted.includes(ex.key);
+    const recCls  = isRec ? ' recommended' : '';
+    const reason  = ex.reasons[severity] || ex.reasons['Normal'];
+    return `<div class="rehab-exercise-card${recCls}" id="rehabCard-${ex.key}">
+      <div class="rehab-rec-badge">&#10003; Recommended</div>
+      <div class="rehab-ex-name">&#9654; ${ex.name}</div>
+      <div class="rehab-ex-reason">${ex.desc}<br><em style="color:#7a8aaa;font-size:11px;">${reason}</em></div>
+      <button class="rehab-ex-btn" onclick="openExerciseModal('${ex.key}')">&#9654; Start ${ex.name}</button>
+    </div>`;
+  }).join('');
+}
+
+function updateExercises(severity) {
+  const tagEl  = document.getElementById('rehabSeverityTag');
+  const warnEl = document.getElementById('rehabWarning');
+
+  // Severity tag
+  const clsMap = { Normal:'sev-normal', Mild:'sev-mild', Moderate:'sev-moderate', Severe:'sev-severe' };
+  tagEl.textContent   = 'Severity: ' + severity;
+  tagEl.className     = 'rehab-severity-tag ' + (clsMap[severity] || '');
+  tagEl.style.display = 'inline-block';
+
+  // Severe warning banner
+  warnEl.style.display = severity === 'Severe' ? 'block' : 'none';
+
+  // Render all exercises with highlight
+  renderAllExercises(severity);
+}
+
+// // Hook ML into processPacket — called after sensor values parsed
+// We patch this by overriding the existing updateProfileStats call point
+const _origUpdateProfileStats = updateProfileStats;
+
+// ── Init: render all 4 exercise cards immediately on page load ─────────────
+(function initExerciseCards() {
+  renderAllExercises('Normal'); // default — no highlights, just shows all cards
+  // Clear highlights until a real prediction is made
+  document.querySelectorAll('.rehab-exercise-card').forEach(c => c.classList.remove('recommended'));
+  document.getElementById('rehabSeverityTag').style.display = 'none';
+})();
+
+</script>
+
+<!-- ══════════════════════════════════════════════════════════════════
+     EXERCISE MODAL  (camera + MediaPipe hand tracking)
+     All logic ported from: flexion_extension.py, grip.py, deviation.py, utils.py
+     ══════════════════════════════════════════════════════════════════ -->
+
+<!-- MediaPipe Hands CDN -->
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+
+<!-- Modal HTML -->
+<div id="exerciseModal">
+  <div class="ex-modal-box">
+    <div class="ex-modal-header">
+      <span class="ex-modal-title" id="exModalTitle">Exercise</span>
+      <button class="ex-modal-close" onclick="closeExerciseModal()">&#10005; Close</button>
+    </div>
+    <div class="ex-modal-body">
+
+      <!-- Mode buttons (shown for flexion/extension/deviation) -->
+      <div class="ex-mode-bar" id="exModeBar"></div>
+
+      <!-- Hand Selector (deviation only) -->
+      <div id="handSelectorWrap">
+        <div class="hand-sel-title">Which hand are you using?</div>
+        <div class="hand-sel-btns">
+          <button class="hand-sel-btn" id="handBtnLeft"  onclick="selectHand('LEFT')">
+            <span class="hand-icon">🤚</span> Left Hand
+          </button>
+          <button class="hand-sel-btn" id="handBtnRight" onclick="selectHand('RIGHT')">
+            <span class="hand-icon">✋</span> Right Hand
+          </button>
+        </div>
+      </div>
+
+      <!-- Deviation Direction Info Banner (deviation only) -->
+      <div id="deviationInfoBanner">
+        <div class="dev-banner-title">Direction Guide for Your Selected Hand</div>
+        <div class="dev-info-grid">
+          <div class="dev-info-card radial">
+            <div class="dev-info-card-type">Radial</div>
+            <div class="dev-info-direction">
+              <span class="dev-info-arrow" id="radialArrow">→</span>
+              <span id="radialDir">Move toward Pinky</span>
+            </div>
+            <div class="dev-info-desc" id="radialDesc">
+              Right hand: tilt wrist toward your PINKY side
+            </div>
+          </div>
+          <div class="dev-info-card ulnar">
+            <div class="dev-info-card-type">Ulnar</div>
+            <div class="dev-info-direction">
+              <span class="dev-info-arrow" id="ulnarArrow">←</span>
+              <span id="ulnarDir">Move toward Thumb</span>
+            </div>
+            <div class="dev-info-desc" id="ulnarDesc">
+              Right hand: tilt wrist toward your THUMB side
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Instruction screen -->
+      <div id="exInstructionPanel">
+        <div class="instr-title">HOW TO PERFORM THIS EXERCISE</div>
+        <div class="instr-lines" id="exInstrLines"></div>
+        <div class="instr-countdown-wrap">
+          <div class="instr-countdown-bar" id="exInstrBar" style="width:0%"></div>
+        </div>
+      </div>
+
+      <!-- Camera + canvas -->
+      <div class="ex-cam-wrap" id="exCamWrap">
+        <video id="exVideo" autoplay playsinline muted></video>
+        <canvas id="exCanvas"></canvas>
+
+        <!-- HUD -->
+        <div class="ex-hud">
+          <div class="hud-row">Angle: <span class="hud-val" id="hudAngle">—</span></div>
+          <div class="hud-row">Reps: <span class="hud-val" id="hudReps">0</span> / <span class="hud-val" id="hudRepsPerSet">30</span></div>
+          <div class="hud-row">Set: <span class="hud-val" id="hudSet">1</span> / <span class="hud-val" id="hudSets">3</span></div>
+        </div>
+
+        <!-- Grip bar (grip mode) -->
+        <div id="exGripBar">
+          <span id="exGripLabel">Openness</span>
+          <div id="exGripFill" style="height:50%"></div>
+        </div>
+
+        <!-- No hand warning -->
+        <div id="exNoHand">No Hand Detected</div>
+
+        <!-- Feedback & progress -->
+        <div id="exFeedback"></div>
+        <div id="exProgressWrap"><div id="exProgressBar"></div></div>
+      </div>
+
+      <!-- Stats row -->
+      <div class="ex-stats-row" id="exStatsRow" style="display:none">
+        <div class="ex-stat-box">
+          <div class="ex-stat-label">Reps</div>
+          <div class="ex-stat-val" id="statReps">0</div>
+        </div>
+        <div class="ex-stat-box">
+          <div class="ex-stat-label">Sets</div>
+          <div class="ex-stat-val" id="statSets">1</div>
+        </div>
+        <div class="ex-stat-box">
+          <div class="ex-stat-label">Mode</div>
+          <div class="ex-stat-val" id="statMode" style="font-size:14px;padding-top:6px">—</div>
+        </div>
+        <button class="ex-mode-btn" style="align-self:center" onclick="exReset()">&#8635; Reset</button>
+      </div>
+
+      <!-- Completion banner -->
+      <div class="ex-complete-banner" id="exCompleteBanner">
+        <h2>&#10003; SET COMPLETE!</h2>
+        <p id="exCompleteMsg">Great job! Rest for 30 seconds before the next set.</p>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════════
+//  EXERCISE ENGINE — ported from Python utils.py + exercise files
+// ══════════════════════════════════════════════════════════
+
+// ── Constants (from utils.py) ──
+const REPS_PER_SET  = 30;
+const TOTAL_SETS    = 3;
+const SMOOTH_WINDOW = 6;
+
+// ── Thresholds (from each exercise file) ──
+const FLEX_THRESHOLD      = 18;
+const EXT_THRESHOLD       = 18;
+const NEUTRAL_BAND_FE     = 6;
+const DEVIATION_THRESHOLD = 12;
+const NEUTRAL_BAND_DEV    = 4;
+const OPEN_RATIO          = 1.55;
+const CLOSED_RATIO        = 1.20;
+
+// ── Exercise definitions ──
+const EXERCISE_DEFS = {
+  flexion: {
+    title: 'FLEXION & EXTENSION — FLEXION MODE',
+    modes: [
+      { key:'FLEXION',    label:'Flexion (bend DOWN)',
+        instructions: ['Place palm facing camera.','Bend your wrist DOWNWARD slowly.',
+                       'Hold for 1 second, then return.','Target: bend down 18°+'] },
+      { key:'EXTENSION',  label:'Extension (bend UP)',
+        instructions: ['Show your palm to the camera.','Bend your wrist UPWARD slowly.',
+                       'Hold for 1 second, then return.','Target: bend up 18°+'] },
+    ]
+  },
+  extension: {
+    title: 'FLEXION & EXTENSION — EXTENSION MODE',
+    modes: [
+      { key:'EXTENSION',  label:'Extension (bend UP)',
+        instructions: ['Show your palm to the camera.','Bend your wrist UPWARD slowly.',
+                       'Hold for 1 second, then return.','Target: bend up 18°+'] },
+      { key:'FLEXION',    label:'Flexion (bend DOWN)',
+        instructions: ['Place palm facing camera.','Bend your wrist DOWNWARD slowly.',
+                       'Hold for 1 second, then return.','Target: bend down 18°+'] },
+    ]
+  },
+  deviation: {
+    title: 'WRIST DEVIATION',
+    modes: [
+      { key:'RADIAL', label:'Radial',
+        instructions: ['Rest your forearm on a flat surface.','Point fingers upward (neutral).',
+                       'Tilt wrist toward your THUMB (right).','Target: tilt 12°+ to the right.'] },
+      { key:'ULNAR',  label:'Ulnar',
+        instructions: ['Rest your forearm on a flat surface.','Point fingers upward (neutral).',
+                       'Tilt wrist toward your PINKY (left).','Target: tilt 12°+ to the left.'] },
+    ]
+  },
+  grip: {
+    title: 'GRIP EXERCISE',
+    modes: [
+      { key:'GRIP', label:'Grip (OPEN → CLOSE → OPEN)',
+        instructions: ['Hold your hand in front of the camera.','Open your hand fully — fingers extended.',
+                       'Then close your fist slowly.','Return to open position to complete 1 rep.'] },
+    ]
+  }
+};
+
+// ── State ──
+let exType        = null;   // 'flexion' | 'extension' | 'deviation' | 'grip'
+let exMode        = null;   // 'FLEXION' | 'EXTENSION' | 'RADIAL' | 'ULNAR' | 'GRIP'
+let exInstrActive = false;
+let exInstrStart  = 0;
+let selectedHand  = 'RIGHT'; // 'LEFT' | 'RIGHT' — default right
+const INSTR_DURATION = 4000; // ms
+
+// ── Hand-aware deviation instructions ──
+function getDeviationInstructions(modeKey, hand) {
+  const H = hand || selectedHand;
+  // Anatomy:
+  //   RADIAL = toward THUMB  → RIGHT hand = move toward PINKY side,  LEFT hand = move toward THUMB side
+  //   ULNAR  = toward PINKY  → RIGHT hand = move toward THUMB side,  LEFT hand = move toward PINKY side
+  if (modeKey === 'RADIAL') {
+    return [
+      'Rest your forearm on a flat surface.',
+      'Point fingers upward (neutral position).',
+      H === 'RIGHT'
+        ? '👉 Right Hand: Move your wrist toward your PINKY side.'
+        : '👈 Left Hand: Move your wrist toward your THUMB side.',
+      'Target: tilt 12°+ in that direction.'
+    ];
+  } else { // ULNAR
+    return [
+      'Rest your forearm on a flat surface.',
+      'Point fingers upward (neutral position).',
+      H === 'RIGHT'
+        ? '👉 Right Hand: Move your wrist toward your THUMB side.'
+        : '👈 Left Hand: Move your wrist toward your PINKY side.',
+      'Target: tilt 12°+ in that direction.'
+    ];
+  }
+}
+
+// ── Update deviation info banner content ──
+function updateDeviationBanner(hand) {
+  const H = hand || selectedHand;
+  // RADIAL: RIGHT hand = move toward PINKY, LEFT hand = move toward THUMB
+  // ULNAR:  RIGHT hand = move toward THUMB, LEFT hand = move toward PINKY
+  if (H === 'RIGHT') {
+    document.getElementById('radialArrow').textContent = '→';
+    document.getElementById('radialDir').textContent   = 'Move toward Pinky';
+    document.getElementById('radialDesc').textContent  = 'Right hand: tilt wrist toward your PINKY side';
+    document.getElementById('ulnarArrow').textContent  = '←';
+    document.getElementById('ulnarDir').textContent    = 'Move toward Thumb';
+    document.getElementById('ulnarDesc').textContent   = 'Right hand: tilt wrist toward your THUMB side';
+  } else {
+    document.getElementById('radialArrow').textContent = '←';
+    document.getElementById('radialDir').textContent   = 'Move toward Thumb';
+    document.getElementById('radialDesc').textContent  = 'Left hand: tilt wrist toward your THUMB side';
+    document.getElementById('ulnarArrow').textContent  = '→';
+    document.getElementById('ulnarDir').textContent    = 'Move toward Pinky';
+    document.getElementById('ulnarDesc').textContent   = 'Left hand: tilt wrist toward your PINKY side';
+  }
+}
+
+// ── Select hand ──
+function selectHand(hand) {
+  selectedHand = hand;
+  document.getElementById('handBtnLeft').classList.toggle('active',  hand === 'LEFT');
+  document.getElementById('handBtnRight').classList.toggle('active', hand === 'RIGHT');
+  updateDeviationBanner(hand);
+  // If a deviation mode is already active, refresh its instructions
+  if (exMode === 'RADIAL' || exMode === 'ULNAR') {
+    startInstructions(getDeviationInstructions(exMode, hand));
+  }
+}
+
+// Rep state machine (from utils.py RepState)
+const Phase = { WAITING: 0, THRESHOLD_REACHED: 1 };
+let repState = { reps: 0, sets: 1, phase: Phase.WAITING, feedback: '', repFlash: 0, finished: false };
+let gripPhase = 'OPEN'; // for grip mode
+
+// Angle smoother
+let smoothBuf = [];
+
+// MediaPipe
+let mpHands = null, exCamera = null;
+let cameraRunning = false;
+
+// ── Angle helpers (from utils.py) ──
+function calcAngle(wrist, indexMCP) {
+  const dx = indexMCP[0] - wrist[0];
+  const dy = indexMCP[1] - wrist[1];
+  return Math.atan2(-dy, dx) * 180 / Math.PI;
+}
+
+function lateralAngle(wrist, indexMCP, pinkyMCP) {
+  const midX = (indexMCP[0] + pinkyMCP[0]) / 2;
+  const midY = (indexMCP[1] + pinkyMCP[1]) / 2;
+  const vx = midX - wrist[0];
+  const vy = midY - wrist[1];
+  return Math.atan2(vx, -vy) * 180 / Math.PI;
+}
+
+function smoothAngle(val) {
+  smoothBuf.push(val);
+  if (smoothBuf.length > SMOOTH_WINDOW) smoothBuf.shift();
+  return smoothBuf.reduce((a, b) => a + b, 0) / smoothBuf.length;
+}
+
+function resetSmoother() { smoothBuf = []; }
+
+// Grip ratio — uses distances only, so mirroring doesn't affect the result
+function calcGripRatio(lm, W, H) {
+  const px = i => [lm[i].x * W, lm[i].y * H];
+  const wrist = px(0);
+  const tips  = [4, 8, 12, 16, 20];
+  const refs  = [2, 5, 9,  13, 17];
+  let   totalTip = 0, totalRef = 0;
+  for (let i = 0; i < 5; i++) {
+    const t = px(tips[i]), r = px(refs[i]);
+    const dt = Math.hypot(t[0]-wrist[0], t[1]-wrist[1]);
+    const dr = Math.hypot(r[0]-wrist[0], r[1]-wrist[1]);
+    totalTip += dt;
+    totalRef += dr;
+  }
+  return totalRef > 0 ? totalTip / totalRef : 1.5;
+}
+
+// ── Rep state machine (from utils.py RepState.update) ──
+function updateRepState(thresholdCrossed) {
+  if (repState.finished) return;
+  if (repState.repFlash > 0) repState.repFlash--;
+
+  if (repState.phase === Phase.WAITING) {
+    if (thresholdCrossed) {
+      repState.phase    = Phase.THRESHOLD_REACHED;
+      repState.feedback = 'HOLD IT!';
+    } else {
+      repState.feedback = exMode === 'GRIP' ? 'OPEN HAND' : 'MOVE MORE';
+    }
+  } else { // THRESHOLD_REACHED
+    if (!thresholdCrossed) {
+      // Rep complete
+      repState.reps++;
+      repState.repFlash = 20;
+      repState.phase    = Phase.WAITING;
+      if (repState.reps >= REPS_PER_SET) {
+        if (repState.sets >= TOTAL_SETS) {
+          repState.feedback = 'ALL DONE! EXCELLENT!';
+          repState.finished = true;
+          showCompleteBanner(true);
+        } else {
+          repState.sets++;
+          repState.reps     = 0;
+          repState.feedback = 'SET DONE! REST 30s';
+          showCompleteBanner(false);
+        }
+      } else {
+        repState.feedback = 'GOOD REP! ✓';
+      }
+    } else {
+      repState.feedback = 'GOOD! RETURN NOW';
+    }
+  }
+  updateHUD();
+}
+
+// ── Grip state machine ──
+function updateGripState(ratio) {
+  let current;
+  if (ratio >= OPEN_RATIO)       current = 'OPEN';
+  else if (ratio <= CLOSED_RATIO) current = 'CLOSED';
+  else                            current = gripPhase; // hysteresis
+
+  const changed = current !== gripPhase;
+  gripPhase = current;
+  const closed = (current === 'CLOSED');
+  updateRepState(closed);
+}
+
+function exReset() {
+  repState = { reps: 0, sets: 1, phase: Phase.WAITING, feedback: '', repFlash: 0, finished: false };
+  gripPhase = 'OPEN';
+  resetSmoother();
+  document.getElementById('exCompleteBanner').classList.remove('visible');
+  updateHUD();
+}
+
+// ── HUD update ──
+function updateHUD() {
+  document.getElementById('hudReps').textContent = repState.reps;
+  document.getElementById('hudRepsPerSet').textContent = REPS_PER_SET;
+  document.getElementById('hudSet').textContent  = repState.sets;
+  document.getElementById('hudSets').textContent = TOTAL_SETS;
+  document.getElementById('statReps').textContent = repState.reps;
+  document.getElementById('statSets').textContent = repState.sets;
+
+  // Progress bar
+  const pct = repState.reps / REPS_PER_SET * 100;
+  document.getElementById('exProgressBar').style.width = pct + '%';
+
+  // Feedback
+  const fbEl = document.getElementById('exFeedback');
+  fbEl.textContent = repState.feedback;
+  if (repState.repFlash > 0 || repState.feedback.includes('GOOD REP')) {
+    fbEl.style.color = '#00ff99';
+  } else if (repState.feedback.includes('DONE') || repState.feedback.includes('EXCELLENT')) {
+    fbEl.style.color = '#55aaff';
+  } else if (repState.feedback.includes('MOVE') || repState.feedback.includes('OPEN')) {
+    fbEl.style.color = '#ff8844';
+  } else {
+    fbEl.style.color = '#ffdd00';
+  }
+}
+
+// ── Canvas drawing (from utils.py drawing helpers) ──
+function drawLandmarks(ctx, lm, W, H, mx) {
+  // Connections
+  const connections = [
+    [0,1],[1,2],[2,3],[3,4],
+    [0,5],[5,6],[6,7],[7,8],
+    [0,9],[9,10],[10,11],[11,12],
+    [0,13],[13,14],[14,15],[15,16],
+    [0,17],[17,18],[18,19],[19,20],
+    [5,9],[9,13],[13,17]
+  ];
+  ctx.strokeStyle = 'rgba(100,200,255,0.5)';
+  ctx.lineWidth = 1.5;
+  for (const [a, b] of connections) {
+    ctx.beginPath();
+    ctx.moveTo(mx(lm[a].x * W), lm[a].y * H);
+    ctx.lineTo(mx(lm[b].x * W), lm[b].y * H);
+    ctx.stroke();
+  }
+  // Joints
+  for (const p of lm) {
+    ctx.beginPath();
+    ctx.arc(mx(p.x * W), p.y * H, 4, 0, Math.PI * 2);
+    ctx.fillStyle = '#00ccff';
+    ctx.fill();
+  }
+}
+
+function drawReferenceLineH(ctx, wx, wy, length=200) {
+  const half = length / 2;
+  ctx.strokeStyle = '#00ccaa';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(wx - half, wy);
+  ctx.lineTo(wx + half, wy);
+  ctx.stroke();
+  // centre tick
+  ctx.beginPath();
+  ctx.moveTo(wx, wy - 8); ctx.lineTo(wx, wy + 8);
+  ctx.stroke();
+}
+
+function drawAngleArc(ctx, wx, wy, angleDeg, radius=55) {
+  if (Math.abs(angleDeg) < 1) return;
+  const startA = 0;
+  const endA   = -angleDeg * Math.PI / 180;
+  ctx.strokeStyle = angleDeg > 0 ? '#00cc55' : '#cc4400';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(wx, wy, radius, Math.min(startA, endA), Math.max(startA, endA));
+  ctx.stroke();
+}
+
+function drawAngleLabel(ctx, wx, wy, angle, isGood) {
+  ctx.font = 'bold 15px monospace';
+  ctx.fillStyle = isGood ? '#00ff99' : '#ffffff';
+  ctx.fillText((angle >= 0 ? '+' : '') + angle.toFixed(1) + '°', wx + 14, wy + 6);
+}
+
+function drawDeviationGuides(ctx, wx, wy, angleDeg) {
+  // Vertical reference
+  ctx.strokeStyle = '#00ccff';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(wx, wy - 100); ctx.lineTo(wx, wy + 15);
+  ctx.stroke();
+
+  // Threshold wedge lines
+  const r = 90;
+  const th = DEVIATION_THRESHOLD * Math.PI / 180;
+  ctx.strokeStyle = '#445566';
+  ctx.lineWidth = 1;
+  for (const sign of [1, -1]) {
+    const ex = wx + r * Math.sin(sign * th);
+    const ey = wy - r * Math.cos(sign * th);
+    ctx.beginPath();
+    ctx.moveTo(wx, wy); ctx.lineTo(ex, ey);
+    ctx.stroke();
+    ctx.font = '10px monospace';
+    ctx.fillStyle = '#667788';
+    ctx.fillText(DEVIATION_THRESHOLD + '°', ex + (sign > 0 ? 4 : -24), ey);
+  }
+}
+
+function drawGripRays(ctx, lm, wx, wy, W, H, isOpen, mx) {
+  const tips = [4, 8, 12, 16, 20];
+  ctx.strokeStyle = isOpen ? '#00cc55' : '#cc3300';
+  ctx.lineWidth = 1.5;
+  for (const t of tips) {
+    const tx = mx(lm[t].x * W), ty = lm[t].y * H;
+    ctx.beginPath();
+    ctx.moveTo(wx, wy); ctx.lineTo(tx, ty);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(tx, ty, 6, 0, Math.PI * 2);
+    ctx.fillStyle = '#ffdd00';
+    ctx.fill();
+  }
+}
+
+function drawGripRing(ctx, wx, wy, ratio, isOpen) {
+  const r = Math.max(18, Math.min(85, ((ratio - 0.8) / 1.4) * 65 + 18));
+  ctx.strokeStyle = isOpen ? '#00ff99' : '#ff4422';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(wx, wy, r, 0, Math.PI * 2);
+  ctx.stroke();
+}
+
+// ── Main frame processor ──
+function processFrame(results, canvas, video) {
+  const W = canvas.width  = video.videoWidth  || canvas.offsetWidth;
+  const H = canvas.height = video.videoHeight || canvas.offsetHeight;
+  const ctx = canvas.getContext('2d');
+
+  // Draw mirrored video on canvas
+  ctx.save();
+  ctx.scale(-1, 1);
+  ctx.drawImage(video, -W, 0, W, H);
+  ctx.restore();
+
+  // Helper: mirror X coordinate so landmarks match the flipped video
+  const mx = x => W - x;
+
+  const noHandEl = document.getElementById('exNoHand');
+
+  // Instruction phase — just show hand landmarks if visible
+  if (exInstrActive) {
+    if (results.multiHandLandmarks && results.multiHandLandmarks.length) {
+      for (const lm of results.multiHandLandmarks) drawLandmarks(ctx, lm, W, H, mx);
+    }
+    return;
+  }
+
+  if (!results.multiHandLandmarks || !results.multiHandLandmarks.length) {
+    noHandEl.style.display = 'block';
+    document.getElementById('exFeedback').textContent = 'Show your hand to the camera';
+    document.getElementById('exFeedback').style.color = '#ff4444';
+    resetSmoother();
+    return;
+  }
+  noHandEl.style.display = 'none';
+
+  for (const lm of results.multiHandLandmarks) {
+    drawLandmarks(ctx, lm, W, H, mx);
+
+    const wx = mx(lm[0].x * W), wy = lm[0].y * H;
+    const ix = mx(lm[5].x * W), iy = lm[5].y * H;
+    const px17x = mx(lm[17].x * W), px17y = lm[17].y * H;
+
+    if (exMode === 'GRIP') {
+      const ratio   = calcGripRatio(lm, W, H);
+      const isOpen  = gripPhase === 'OPEN';
+
+      drawGripRays(ctx, lm, wx, wy, W, H, isOpen, mx);
+      drawGripRing(ctx, wx, wy, ratio, isOpen);
+
+      // Grip bar
+      const bar = document.getElementById('exGripBar');
+      bar.style.display = 'block';
+      const pct = Math.max(0, Math.min(100, ((ratio - 0.8) / 1.4) * 100));
+      document.getElementById('exGripFill').style.height = pct + '%';
+      document.getElementById('exGripFill').style.background = isOpen ? '#00ff99' : '#ff4422';
+
+      // Label near wrist
+      ctx.font = '12px monospace';
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText('r=' + ratio.toFixed(2), wx + 12, wy + 8);
+
+      // Grip state badge top-right
+      ctx.font = 'bold 16px monospace';
+      ctx.fillStyle = isOpen ? '#00ff99' : '#ff4422';
+      ctx.fillText('GRIP: ' + gripPhase, W - 170, 36);
+
+      document.getElementById('hudAngle').textContent = 'r=' + ratio.toFixed(2);
+
+      updateGripState(ratio);
+
+    } else if (exMode === 'FLEXION' || exMode === 'EXTENSION') {
+      const raw   = calcAngle([wx, wy], [ix, iy]);
+      const angle = smoothAngle(raw);
+
+      let crossed, neutral;
+      if (exMode === 'FLEXION') {
+        crossed = angle < -FLEX_THRESHOLD;
+        neutral = angle > -NEUTRAL_BAND_FE;
+      } else {
+        crossed = angle > EXT_THRESHOLD;
+        neutral = angle < NEUTRAL_BAND_FE;
+      }
+
+      const threshCrossed = repState.phase === Phase.THRESHOLD_REACHED ? !neutral : crossed;
+
+      drawReferenceLineH(ctx, wx, wy);
+      drawAngleArc(ctx, wx, wy, angle);
+
+      // Palm axis line
+      ctx.strokeStyle = threshCrossed ? '#00cc55' : '#ffdd00';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(wx, wy); ctx.lineTo(ix, iy);
+      ctx.stroke();
+
+      drawAngleLabel(ctx, wx, wy, angle, threshCrossed);
+
+      // Arrow
+      if ((exMode === 'FLEXION' && angle < -5) || (exMode === 'EXTENSION' && angle > 5)) {
+        const dir = exMode === 'FLEXION' ? 1 : -1;
+        ctx.strokeStyle = '#ffdd00';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(wx, wy - 10);
+        ctx.lineTo(wx, wy - 10 + dir * 50);
+        ctx.stroke();
+      }
+
+      document.getElementById('hudAngle').textContent = (angle >= 0 ? '+' : '') + angle.toFixed(1) + '°';
+      updateRepState(threshCrossed);
+
+    } else if (exMode === 'RADIAL' || exMode === 'ULNAR') {
+      const raw   = lateralAngle([wx, wy], [ix, iy], [px17x, px17y]);
+      const angle = smoothAngle(raw);
+
+      let crossed, neutral;
+      if (exMode === 'RADIAL') {
+        crossed = angle >= DEVIATION_THRESHOLD;
+        neutral = angle <= NEUTRAL_BAND_DEV;
+      } else {
+        crossed = angle <= -DEVIATION_THRESHOLD;
+        neutral = angle >= -NEUTRAL_BAND_DEV;
+      }
+
+      const threshCrossed = repState.phase === Phase.THRESHOLD_REACHED ? !neutral : crossed;
+
+      drawDeviationGuides(ctx, wx, wy, angle);
+
+      // Palm axis
+      const midX = (ix + px17x) / 2, midY = (iy + px17y) / 2;
+      ctx.strokeStyle = threshCrossed ? '#00cc55' : '#ffdd00';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(wx, wy); ctx.lineTo(midX, midY);
+      ctx.stroke();
+
+      // Angle arc (from vertical)
+      if (Math.abs(angle) > 1) {
+        ctx.strokeStyle = threshCrossed ? '#00cc55' : '#ffdd00';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        const startA = -Math.PI / 2;
+        const endA   = startA + angle * Math.PI / 180;
+        ctx.arc(wx, wy, 50, Math.min(startA, endA), Math.max(startA, endA));
+        ctx.stroke();
+      }
+
+      drawAngleLabel(ctx, wx, wy, angle, threshCrossed);
+
+      // Arrow
+      if ((exMode === 'RADIAL' && angle > 3) || (exMode === 'ULNAR' && angle < -3)) {
+        const dir = exMode === 'RADIAL' ? 1 : -1;
+        ctx.strokeStyle = '#00cc55';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(wx - 30, wy - 30);
+        ctx.lineTo(wx - 30 + dir * 50, wy - 30);
+        ctx.stroke();
+      }
+
+      document.getElementById('hudAngle').textContent = (angle >= 0 ? '+' : '') + angle.toFixed(1) + '°';
+      updateRepState(threshCrossed);
+    }
+  }
+}
+
+// ── Instruction countdown ──
+function startInstructions(instrLines) {
+  exInstrActive = true;
+  exInstrStart  = Date.now();
+  const panel   = document.getElementById('exInstructionPanel');
+  panel.classList.add('visible');
+  document.getElementById('exInstrLines').innerHTML = instrLines.join('<br>');
+  document.getElementById('exCamWrap').classList.add('visible');
+  document.getElementById('exStatsRow').style.display = 'flex';
+
+  const tick = () => {
+    const elapsed = Date.now() - exInstrStart;
+    const pct     = Math.min(100, (elapsed / INSTR_DURATION) * 100);
+    document.getElementById('exInstrBar').style.width = pct + '%';
+    if (elapsed < INSTR_DURATION && exInstrActive) {
+      requestAnimationFrame(tick);
+    } else {
+      exInstrActive = false;
+      panel.classList.remove('visible');
+    }
+  };
+  requestAnimationFrame(tick);
+}
+
+// ── Mode selection ──
+function selectExMode(modeKey, instrLines) {
+  exMode = modeKey;
+  exReset();
+  gripPhase = 'OPEN';
+  document.getElementById('exGripBar').style.display = 'none';
+  document.getElementById('statMode').textContent = modeKey;
+
+  // Highlight active mode button
+  document.querySelectorAll('.ex-mode-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.mode === modeKey);
+  });
+
+  // For deviation modes, use hand-aware instructions
+  const lines = (modeKey === 'RADIAL' || modeKey === 'ULNAR')
+    ? getDeviationInstructions(modeKey, selectedHand)
+    : instrLines;
+
+  startInstructions(lines);
+}
+
+// ── Open modal ──
+function openExerciseModal(type) {
+  exType = type;
+  exMode = null;
+  const def = EXERCISE_DEFS[type];
+  if (!def) return;
+
+  document.getElementById('exModalTitle').textContent = def.title;
+  document.getElementById('exerciseModal').classList.add('open');
+
+  // Show/hide hand selector and deviation banner
+  const isDeviation = (type === 'deviation');
+  const handWrap = document.getElementById('handSelectorWrap');
+  const devBanner = document.getElementById('deviationInfoBanner');
+
+  if (isDeviation) {
+    handWrap.classList.add('visible');
+    devBanner.classList.add('visible');
+    // Reset hand selection to RIGHT by default
+    selectedHand = 'RIGHT';
+    document.getElementById('handBtnLeft').classList.remove('active');
+    document.getElementById('handBtnRight').classList.add('active');
+    updateDeviationBanner('RIGHT');
+  } else {
+    handWrap.classList.remove('visible');
+    devBanner.classList.remove('visible');
+  }
+
+  // Build mode buttons
+  const bar = document.getElementById('exModeBar');
+  bar.innerHTML = '';
+  for (const m of def.modes) {
+    const btn = document.createElement('button');
+    btn.className = 'ex-mode-btn';
+    btn.dataset.mode = m.key;
+    btn.textContent  = m.label;
+    btn.onclick = () => selectExMode(m.key, m.instructions);
+    bar.appendChild(btn);
+  }
+
+  // Auto-select first mode
+  const firstMode = def.modes[0];
+  exMode    = firstMode.key;
+  document.getElementById('statMode').textContent = exMode;
+  if (def.modes.length === 1) bar.style.display = 'none';
+  else bar.style.display = 'flex';
+
+  exReset();
+
+  // Show cam
+  document.getElementById('exCamWrap').classList.add('visible');
+  document.getElementById('exStatsRow').style.display = 'flex';
+  document.getElementById('exCompleteBanner').classList.remove('visible');
+
+  // Highlight first button
+  if (bar.firstChild) bar.firstChild.classList.add('active');
+
+  // Show instructions for first mode (hand-aware if deviation)
+  const firstInstr = (firstMode.key === 'RADIAL' || firstMode.key === 'ULNAR')
+    ? getDeviationInstructions(firstMode.key, selectedHand)
+    : firstMode.instructions;
+  startInstructions(firstInstr);
+
+  // Start camera + MediaPipe
+  startExCamera();
+}
+
+// ── Camera & MediaPipe ──
+function startExCamera() {
+  if (cameraRunning) return;
+
+  const video  = document.getElementById('exVideo');
+  const canvas = document.getElementById('exCanvas');
+
+  mpHands = new Hands({
+    locateFile: f => `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${f}`
+  });
+  mpHands.setOptions({
+    maxNumHands: 1,
+    modelComplexity: 1,
+    minDetectionConfidence: 0.70,
+    minTrackingConfidence:  0.60,
+  });
+  mpHands.onResults(results => processFrame(results, canvas, video));
+
+  exCamera = new Camera(video, {
+    onFrame: async () => {
+      await mpHands.send({ image: video });
+    },
+    width: 640, height: 480
+  });
+  exCamera.start().then(() => { cameraRunning = true; });
+}
+
+function stopExCamera() {
+  if (exCamera)  { exCamera.stop();  exCamera  = null; }
+  if (mpHands)   { mpHands.close();  mpHands   = null; }
+  cameraRunning = false;
+}
+
+// ── Close modal ──
+function closeExerciseModal() {
+  document.getElementById('exerciseModal').classList.remove('open');
+  document.getElementById('exInstructionPanel').classList.remove('visible');
+  document.getElementById('exCamWrap').classList.remove('visible');
+  document.getElementById('exStatsRow').style.display = 'none';
+  document.getElementById('exCompleteBanner').classList.remove('visible');
+  document.getElementById('exGripBar').style.display = 'none';
+  document.getElementById('handSelectorWrap').classList.remove('visible');
+  document.getElementById('deviationInfoBanner').classList.remove('visible');
+  stopExCamera();
+  exMode = null; exType = null;
+  exReset();
+}
+
+// ── Completion banner ──
+function showCompleteBanner(allDone) {
+  const b = document.getElementById('exCompleteBanner');
+  b.classList.add('visible');
+  if (allDone) {
+    b.querySelector('h2').textContent = '🏆 ALL SETS COMPLETE! EXCELLENT WORK!';
+    b.querySelector('p').textContent  = 'You completed all ' + TOTAL_SETS + ' sets of ' + REPS_PER_SET + ' reps. Well done!';
+  } else {
+    b.querySelector('h2').textContent = '✓ SET COMPLETE!';
+    b.querySelector('p').textContent  = 'Rest for 30 seconds, then continue with set ' + repState.sets + ' of ' + TOTAL_SETS + '.';
+  }
+}
+
+// Close modal on backdrop click
+document.getElementById('exerciseModal').addEventListener('click', function(e) {
+  if (e.target === this) closeExerciseModal();
+});
+</script>
+</body>
+</html>
